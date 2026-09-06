@@ -1,7 +1,7 @@
 <section class="brand-panel" aria-label="Tentang Servisa">
     <div class="brand-content">
         <div class="brand-heading">
-            <img class="brand-logo" src="{{ asset('images/Logo Servisa.png') }}" alt="Logo Servisa">
+            <img class="brand-logo" src="{{ asset('images/logo-servisa.png') }}" alt="Logo Servisa">
             <div class="brand-name">SERVISA</div>
             <p>Mekanik Siap Datang ke Lokasi Anda</p>
         </div>

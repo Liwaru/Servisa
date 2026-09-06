@@ -3,7 +3,7 @@
     background-color: #052c59;
     background-image:
         linear-gradient(180deg, rgba(1, 25, 58, .08), rgba(3, 48, 92, .08) 55%, rgba(0, 18, 37, .12)),
-        url('../images/servisa-login-hero.png');
+        url('../images/login-hero-bg.png');
     background-position: center calc(100% + 85px);
     background-size: cover;
     background-repeat: no-repeat;
@@ -129,7 +129,7 @@
     .brand-panel {
         background-image:
             linear-gradient(90deg, rgba(1, 34, 73, .38), rgba(1, 34, 73, .08)),
-            url('../images/servisa-login-hero.png');
+            url('../images/login-hero-bg.png');
         background-position: center 72%;
     }
 

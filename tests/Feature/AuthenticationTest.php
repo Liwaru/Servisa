@@ -100,11 +100,11 @@ class AuthenticationTest extends TestCase
     public function test_register_uses_the_same_brand_panel_as_login(): void
     {
         $this->get('/login')->assertOk()
-            ->assertSee('Logo Servisa.png')
+            ->assertSee('logo-servisa.png')
             ->assertSee('login-hero.css');
 
         $this->get('/register')->assertOk()
-            ->assertSee('Logo Servisa.png')
+            ->assertSee('logo-servisa.png')
             ->assertSee('login-hero.css')
             ->assertSee('Mekanik Panggilan')
             ->assertSee('Daftar ke Servisa');

@@ -42,6 +42,7 @@
     <meta name="description" content="Servisa membantu Anda merawat kendaraan dengan mekanik profesional, servis di lokasi, dan biaya yang transparan.">
     <title>Servisa — Servis Kendaraan Tanpa Ribet</title>
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/landing-refinements.css') }}">
     <script defer src="{{ asset('js/landing.js') }}"></script>
 </head>
 <body>
@@ -49,7 +50,7 @@
 <header class="site-header">
     <div class="container nav-shell">
         <a class="brand" href="#beranda" aria-label="Servisa, beranda">
-            <img src="{{ asset('images/Logo Servisa.png') }}" width="46" height="46" alt="Logo Servisa">
+            <img src="{{ asset('images/logo-servisa.png') }}" width="46" height="46" alt="Logo Servisa">
             <span>SERVISA</span>
         </a>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-navigation" aria-label="Buka menu"><span></span><span></span></button>
@@ -57,7 +58,7 @@
             <div class="nav-links">
                 @foreach ($navigation as $id => $label)<a href="#{{ $id }}">{{ $label }}</a>@endforeach
             </div>
-            <div class="nav-actions"><a href="{{ route('login') }}">Masuk</a><a class="button button-small" href="{{ route('register') }}">Daftar <span aria-hidden="true">↗</span></a></div>
+            <div class="nav-actions"><a href="{{ route('login') }}">Masuk</a><a class="button button-small" href="{{ route('register') }}">Pesan Servis <span aria-hidden="true">↗</span></a></div>
         </nav>
     </div>
 </header>
@@ -65,72 +66,74 @@
     <section class="hero" id="beranda" aria-labelledby="hero-title">
         <div class="container hero-grid">
             <div class="hero-copy">
-                <p class="eyebrow hero-enter"><span class="orange-line"></span> PERAWATAN CERDAS. PERJALANAN NYAMAN.</p>
+                <p class="eyebrow hero-enter"><span class="orange-line"></span> MEKANIK PROFESIONAL, LEBIH DEKAT DENGAN ANDA</p>
                 <h1 class="hero-enter" id="hero-title">Servis Kendaraan<br><em>Tanpa Ribet</em></h1>
                 <p class="hero-description hero-enter">Mekanik profesional siap datang ke lokasi Anda.<br> Cepat, transparan, dan terpercaya.</p>
                 <div class="hero-actions hero-enter"><a class="button" href="{{ route('register') }}">Pesan Servis Sekarang <span aria-hidden="true">↗</span></a><a class="text-link" href="#layanan">Lihat Layanan <span aria-hidden="true">↓</span></a></div>
-                <ul class="trust-points hero-enter"><li>Mekanik Terverifikasi</li><li>Servis di Lokasi</li><li>Harga Transparan</li></ul>
+                <ul class="trust-points hero-enter"><li>Mekanik Terverifikasi</li><li>Servis di Lokasi Anda</li><li>Harga Transparan</li></ul>
             </div>
             <div class="hero-visual" aria-label="Mobil putih dengan layanan Servisa">
                 <span class="visual-word" aria-hidden="true">CARE.</span>
                 <div class="hero-orbit" aria-hidden="true"></div>
-                <div class="car-motion"><img class="hero-car" src="{{ asset('images/Mobil.png') }}" alt="Mobil sedan putih tampak depan dan samping" width="1448" height="1086" fetchpriority="high"></div>
+                <div class="car-motion"><img class="hero-car" src="{{ asset('images/car-hero.png') }}" alt="Mobil sedan putih tampak depan dan samping" width="1448" height="1086" fetchpriority="high"></div>
                 <div class="floating-info info-mechanic"><span class="icon">@include('components.icon', ['name' => 'shield'])</span><span><strong>Mekanik Profesional</strong><small>Perawatan yang Anda percaya</small></span></div>
                 <div class="floating-info info-location"><span class="icon">@include('components.icon', ['name' => 'pin'])</span><span><strong>Servis di Lokasi</strong><small>Kami yang datang kepada Anda</small></span></div>
-                <div class="floating-info info-secure"><span class="secure-dot"></span> Transaksi Aman</div>
+                <div class="floating-info info-secure"><span class="secure-dot"></span> Transaksi Aman &amp; Terpercaya</div>
                 <p class="visual-caption">YOUR CAR. OUR CARE.</p>
             </div>
         </div>
     </section>
     <section class="statistics container" aria-label="Gambaran layanan Servisa">
         @foreach (['500+' => 'Servis Selesai', '100+' => 'Mekanik Profesional', '4.9/5' => 'Rating Pelanggan', '24/7' => 'Pemesanan Layanan'] as $value => $label)
-            <div><strong>{{ $value }}</strong><span>{{ $label }}</span></div>
+            <div class="stat-item"><x-landing-sprite sheet="stats" :index="$loop->index" /><div><strong>{{ $value }}</strong><span>{{ $label }}</span></div></div>
         @endforeach
         <p class="presentation-note">Angka ilustrasi untuk presentasi layanan.</p>
     </section>
     <section class="section container" id="layanan" aria-labelledby="services-title">
-        <div class="section-heading reveal"><div><p class="eyebrow">01 / LAYANAN KAMI</p><h2 id="services-title">Perawatan Kendaraan<br>dalam Satu Platform</h2></div><p>Dari perawatan rutin hingga perbaikan.<br>Temukan layanan yang kendaraan Anda butuhkan.</p></div>
+        <div class="section-heading reveal"><div><p class="eyebrow">01 / LAYANAN KAMI</p><h2 id="services-title">Perawatan Kendaraan dalam Satu Platform</h2></div><p>Dari perawatan rutin hingga perbaikan.<br>Temukan layanan yang kendaraan Anda butuhkan.</p></div>
         <div class="service-grid">
             @foreach ($services as $service)
                 <article class="service-card reveal">
-                    <div class="service-top"><span class="icon">@include('components.icon', ['name' => 'wrench'])</span><span class="service-index">0{{ $loop->iteration }}</span></div>
-                    <h3>{{ $service[0] }}</h3><p>{{ $service[2] }}</p>
-                    <div class="service-bottom"><span>Mulai <strong>Rp{{ $service[1] }}</strong></span><button type="button" class="detail-button" data-service-title="{{ $service[0] }}" data-service-price="{{ $service[1] }}" data-service-description="{{ $service[3] }}" aria-label="Lihat Detail {{ $service[0] }}">Lihat Detail <span aria-hidden="true">↗</span></button></div>
+                    <div class="service-top"><x-landing-sprite sheet="service" :index="$loop->index" /></div>
+                    <h3>{{ $service[0] }}</h3>
+                    <div class="service-bottom"><span>Mulai dari <strong>Rp{{ $service[1] }}</strong></span><button type="button" class="detail-button" data-service-title="{{ $service[0] }}" data-service-price="{{ $service[1] }}" data-service-description="{{ $service[3] }}" aria-label="Lihat Detail {{ $service[0] }}">Lihat Detail <span aria-hidden="true">↗</span></button></div>
                 </article>
             @endforeach
-            <a class="service-help reveal" href="#faq"><span class="eyebrow">BELUM YAKIN?</span><h3>Mulai dari<br>pertanyaan Anda.</h3><span>Baca panduan layanan <span aria-hidden="true">↗</span></span></a>
         </div>
         <p class="price-note">Harga dapat berbeda tergantung jenis kendaraan, kondisi kendaraan, dan kebutuhan sparepart.</p>
     </section>
     <section class="vehicle-section" aria-labelledby="vehicle-title">
-        <div class="container">
-            <div class="vehicle-heading reveal"><p class="eyebrow">PRECISION IN EVERY DETAIL</p><h2 id="vehicle-title">Kami Memahami Kendaraan Anda<br><span>Hingga ke Setiap Detail</span></h2><p>Dengan teknisi profesional dan peralatan lengkap,<br>kami memastikan setiap komponen kendaraan<br>mendapatkan perawatan terbaik.</p></div>
-            <div class="vehicle-blueprint reveal" data-vehicle-preview>
-                <div class="blueprint-ring" aria-hidden="true"></div>
-                <img src="{{ asset('images/Mobil.png') }}" alt="Preview mobil putih dengan penanda area komponen kendaraan" width="1448" height="1086" loading="lazy" decoding="async">
-                <span class="component-label label-exterior" data-component="eksterior"><b>01</b> Eksterior</span>
-                <span class="component-label label-interior" data-component="interior"><b>02</b> Interior</span>
-                <span class="component-label label-engine" data-component="mesin"><b>03</b> Mesin</span>
-                <span class="component-label label-suspension" data-component="suspensi"><b>04</b> Suspensi</span>
-                <span class="component-label label-frame" data-component="rangka"><b>05</b> Rangka</span>
+        <div class="container vehicle-layout">
+            <div class="vehicle-heading reveal">
+                <p class="eyebrow">LEBIH DARI SEKADAR SERVIS</p>
+                <h2 id="vehicle-title">Kami Memahami Kendaraan Anda<br><span>Hingga ke Setiap Detail</span></h2>
+                <p>Dengan teknisi profesional dan peralatan lengkap, kami memastikan setiap komponen kendaraan mendapatkan perawatan terbaik.</p>
+                <a class="button" href="#layanan">Pelajari Lebih Lanjut <span aria-hidden="true">→</span></a>
             </div>
-            <div class="blueprint-footer"><span>EKSTERIOR / INTERIOR / PERFORMA</span><span>Preview area perawatan · visual komponen terpisah akan dikembangkan</span></div>
+            <div class="vehicle-blueprint reveal" data-vehicle-preview>
+                <img src="{{ asset('images/exploded-car.png') }}" alt="Exploded view mobil putih: bodi, mesin, interior, suspensi dan rangka tersusun terpisah" width="1448" height="1086" loading="lazy" decoding="async">
+            </div>
+            <ul class="component-list">
+                @foreach (['Eksterior' => 'Body & Panel', 'Interior' => 'Kabin & Fitur', 'Mesin' => 'Performa Optimal', 'Suspensi' => 'Stabil & Nyaman', 'Rangka' => 'Kuat & Aman'] as $part => $description)
+                    <li class="reveal"><strong>{{ $part }}</strong><span>{{ $description }}</span></li>
+                @endforeach
+            </ul>
         </div>
     </section>
     <section class="section container" id="cara-kerja" aria-labelledby="steps-title">
         <div class="section-heading reveal"><div><p class="eyebrow">02 / CARA KERJA</p><h2 id="steps-title">Mudah dalam 4 Langkah</h2></div><p>Anda atur waktunya.<br>Kami bantu urus kendaraannya.</p></div>
         <ol class="steps">
-            @foreach ($steps as $step)<li class="reveal"><span class="step-number">0{{ $loop->iteration }}</span><h3>{{ $step[0] }}</h3><p>{{ $step[1] }}</p></li>@endforeach
+            @foreach ($steps as $step)<li class="reveal"><span class="step-number">{{ $loop->iteration }}</span><x-landing-sprite sheet="steps" :index="$loop->index" /><h3>{{ $step[0] }}</h3><p>{{ $step[1] }}</p></li>@endforeach
         </ol>
     </section>
     <section class="benefits-section" id="keunggulan" aria-labelledby="benefits-title">
         <div class="container section">
             <div class="section-heading reveal"><div><p class="eyebrow">03 / STANDAR SERVISA</p><h2 id="benefits-title">Lebih dari Sekadar<br>Layanan Servis</h2></div><p>Bukan cuma datang ke lokasi. Kami bikin proses servis lebih jelas, aman, dan nyaman dari awal sampai selesai.</p></div>
-            <div class="benefit-grid">@foreach ($benefits as $benefit)<article class="benefit-card reveal"><span class="benefit-number" aria-hidden="true">0{{ $loop->iteration }}</span><span class="icon">@include('components.icon', ['name' => $benefit[0]])</span><h3>{{ $benefit[1] }}</h3><p>{{ $benefit[2] }}</p></article>@endforeach</div>
+            <div class="benefit-grid">@foreach ($benefits as $benefit)<article class="benefit-card reveal"><span class="benefit-number" aria-hidden="true">0{{ $loop->iteration }}</span><x-landing-sprite sheet="benefit" :index="$loop->index" /><h3>{{ $benefit[1] }}</h3><p>{{ $benefit[2] }}</p></article>@endforeach</div>
         </div>
     </section>
     <section class="section container" id="testimoni" aria-labelledby="testimonials-title">
-        <div class="section-heading reveal"><div><p class="eyebrow">04 / CERITA PERJALANAN</p><h2 id="testimonials-title">Nyaman Servisnya.<br>Tenang Perjalanannya.</h2></div><p>Gambaran pengalaman bersama Servisa.<br><small>Contoh testimoni untuk presentasi.</small></p></div>
+        <div class="section-heading reveal"><div><p class="eyebrow">04 / CERITA PERJALANAN</p><h2 id="testimonials-title">Testimoni Pelanggan</h2></div><p>Gambaran pengalaman bersama Servisa.<br><small>Contoh testimoni untuk presentasi.</small></p></div>
         <div class="testimonial-grid">@foreach ($testimonials as $review)<figure class="testimonial reveal"><span class="stars" aria-label="5 dari 5 bintang">★★★★★</span><blockquote>“{{ $review[3] }}”</blockquote><figcaption><span class="avatar" aria-hidden="true">{{ $review[0] }}</span><span><strong>{{ $review[1] }}</strong><small>{{ $review[2] }} · Batam</small></span></figcaption></figure>@endforeach</div>
     </section>
     <section class="faq-section container section" id="faq" aria-labelledby="faq-title">
@@ -141,10 +144,15 @@
 </main>
 <footer class="container site-footer">
     <div class="footer-grid">
-        <div class="footer-brand"><a class="brand" href="#beranda"><img src="{{ asset('images/Logo Servisa.png') }}" alt="Logo Servisa" width="46" height="46" loading="lazy"><span>SERVISA</span></a><p>Mekanik Siap Datang ke Lokasi Anda.</p><span class="footer-tagline">Better care. Better journeys.</span></div>
+        <div class="footer-brand"><a class="brand" href="#beranda"><img src="{{ asset('images/logo-servisa.png') }}" alt="Logo Servisa" width="46" height="46" loading="lazy"><span>SERVISA</span></a><p>Mekanik Siap Datang ke Lokasi Anda.</p><span class="footer-tagline">Better care. Better journeys.</span></div>
         <div><h2>Navigasi</h2><a href="#beranda">Beranda</a><a href="#cara-kerja">Cara Kerja</a><a href="#keunggulan">Keunggulan</a><a href="#faq">FAQ</a></div>
         <div><h2>Layanan</h2><a href="#layanan">Perawatan Rutin</a><a href="#layanan">Perbaikan Kendaraan</a><a href="#layanan">Pemeriksaan Umum</a></div>
-        <div><h2>Kontak</h2><p>Batam, Indonesia</p><small>Nomor dan email resmi akan ditambahkan.</small><h2 class="social-heading">Ikuti Kami</h2><small>Tautan media sosial resmi segera tersedia.</small></div>
+        <div>
+            <h2>Kontak</h2>
+            <p>Batam, Indonesia</p>
+            <a href="tel:+6282388486205">082388486205</a>
+            <a href="mailto:Hendrikhuang51@gmail.com" style="overflow-wrap: anywhere;">Hendrikhuang51@gmail.com</a>
+        </div>
     </div>
     <div class="footer-bottom"><span>© {{ date('Y') }} Servisa. Semua hak dilindungi.</span><div><button class="legal-button" type="button" data-notice-title="Kebijakan Privasi">Kebijakan Privasi</button><button class="legal-button" type="button" data-notice-title="Syarat & Ketentuan">Syarat & Ketentuan</button></div></div>
 </footer>

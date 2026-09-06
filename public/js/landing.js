@@ -64,6 +64,7 @@
             clearTimeout(closeTimer);
             const open = button.getAttribute('aria-expanded') !== 'true';
             button.setAttribute('aria-expanded', String(open));
+            button.querySelector('span').textContent = open ? '−' : '+';
             if (open) {
                 answer.hidden = false;
                 // Establish the collapsed grid before transitioning to its natural height.
