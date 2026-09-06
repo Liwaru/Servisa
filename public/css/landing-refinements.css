@@ -12,7 +12,7 @@ h2 { font-size: clamp(27px, 2.5vw, 36px); }
 .nav-actions > a:first-child { color: var(--blue); border: 1px solid #98c4fb; border-radius: 30px; padding: 11px 24px; }
 .button { border-radius: 30px; background: #0672ff; padding: 15px 25px; box-shadow: 0 7px 18px #1672eb25; }
 .button-small { padding: 11px 23px; }
-.hero { background: linear-gradient(90deg,#f5faffd9 0%,#edf7ff8a 40%,#edf7ff05 76%),url('../images/hero-bg.png') center 57% / cover; }
+.hero { background: linear-gradient(90deg,#f5faffd9 0%,#edf7ff8a 40%,#edf7ff05 76%),url('../images/hero-bg.png') right 100% / cover; }
 .hero-grid { min-height: 510px; padding-block: 25px 60px; grid-template-columns: 1fr 1.2fr; gap: 0; }
 .hero-copy { padding-bottom: 25px; }
 .hero-copy .eyebrow { color: #0668e3; font-size: 10px; letter-spacing: .07em; }
@@ -26,10 +26,12 @@ h1 { font-size: clamp(43px,4.25vw,62px); line-height: 1.06; }
 .trust-points li:before { font-size: 15px; }
 .hero-visual { min-height: 420px; align-self: end; }
 .visual-word, .hero-orbit, .visual-caption { display: none; }
-.hero-car { width: 100%; max-width: 100%; margin-left: -7%; margin-top: 30px; filter: drop-shadow(0 17px 10px #13365825); }
-.info-mechanic { top: 33px; left: 1%; }
-.info-location { top: 0; bottom: auto; right: 7%; }
-.info-secure { bottom: 32px; left: auto; right: 3%; padding: 15px; font-size: 12px; max-width: 190px; }
+/* Anchor all three cards to the same image box, including its parallax motion. */
+.hero-car-wrapper { width: 91.72%; margin-left: -14%; margin-top: 42px; isolation: isolate; }
+.hero-car { position: relative; z-index: 0; display: block; width: 100%; height: auto; max-width: 100%; margin: 0; filter: drop-shadow(0 17px 10px #13365825); }
+.info-mechanic { top: 10%; left: 12%; }
+.info-location { top: 3%; bottom: auto; right: 0; }
+.info-secure { bottom: 1%; left: auto; right: 20%; padding: 15px; font-size: 12px; max-width: 190px; }
 .floating-info { box-shadow: 0 12px 25px #2f689919; padding: 14px 16px; border: 0; }
 .floating-info strong { font-size: 12px; }
 .floating-info small { font-size: 10px; }
@@ -91,7 +93,6 @@ h1 { font-size: clamp(43px,4.25vw,62px); line-height: 1.06; }
 .benefit-grid { gap: 15px; }
 .benefit-card { padding: 24px 21px; border-color: #e1eafa; background: #ffffffd9; box-shadow: 0 7px 18px #184d7610; transition: transform .25s; }
 .benefit-card:hover { transform: translateY(-3px); }
-.benefit-number { font-size: 75px; right: 13px; top: 12px; }
 .sprite-benefit { width: 43px; height: 43px; margin-bottom: 20px; }
 .benefit-card h3 { max-width: none; font-size: 18px; }
 .benefit-card p { font-size: 12px; margin-top: 10px; }
@@ -108,18 +109,24 @@ h1 { font-size: clamp(43px,4.25vw,62px); line-height: 1.06; }
 .faq-toggle span { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 24px; width: 24px; height: 24px; line-height: 1; }
 .faq-toggle[aria-expanded=true] span { transform: none; }
 .final-cta { isolation: isolate; padding: 32px 38px; border-radius: 14px; min-height: 210px; background: #03254b; }
-/* Zoom into the mechanic-only right side; the supplied banner has baked-in text on its left. */
-.final-cta:before { content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; right: 0; width: 44%; background: linear-gradient(90deg,#03254b,transparent 35%),url('../images/cta-bg.png') right center / auto 200% no-repeat; }
+/* A smaller right-side visual keeps the mechanic visible without exposing the baked-in text on the left. */
+.final-cta:before { content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; right: 0; width: 36%; background: linear-gradient(90deg,#03254b,transparent 45%),url('../images/cta-bg.png') right center / auto 150% no-repeat; }
 .final-cta h2 { font-size: 29px; }
 .final-cta h2 span { color: white; }
 .final-cta .eyebrow { display: none; }
 .final-cta p:last-child { font-size: 13px; max-width: 500px; margin-top: 14px; }
-.final-cta .button { background: white; color: var(--blue); }
+.final-cta .button { background: white; color: var(--blue); margin-right: clamp(16px,4vw,56px); }
 .site-footer { padding-top: 45px; }
 .footer-grid { gap: 38px; padding-bottom: 35px; }
 .footer-grid h2 { font-size: 14px; }
 .footer-grid > div > a:not(.brand), .footer-grid p { font-size: 13px; overflow-wrap: anywhere; }
 .footer-bottom, .legal-button { font-size: 11px; }
+/* Fine-tune desktop positioning without changing image size or hero flow. */
+@media(min-width:1151px) {
+    .hero-car-wrapper { left: -30px; }
+    .hero-car-wrapper .info-mechanic { top: calc(10% + 20px); left: calc(12% + 8px); }
+    .hero-car-wrapper .info-secure { bottom: calc(1% + 20px); right: calc(20% + 8px); }
+}
 @media(max-width:1150px) {
     .container { width: calc(100% - 48px); }
     .nav-shell { gap: 20px; }
@@ -135,8 +142,8 @@ h1 { font-size: clamp(43px,4.25vw,62px); line-height: 1.06; }
     .hero-description { font-size: 14px; }
     .hero-actions { gap: 12px; }
     .hero-actions .button, .hero-actions .text-link { padding: 14px 18px; font-size: 12px; }
-    .info-mechanic { top: 8px; left: 0; }
-    .info-location { top: -26px; right: 0; }
+    .info-mechanic { top: 7%; left: 5%; }
+    .info-location { top: 0; right: 0; }
     .info-secure { bottom: 0; }
     .floating-info { padding: 10px; gap: 8px; }
     .floating-info strong { font-size: 10px; }
@@ -167,10 +174,10 @@ h1 { font-size: clamp(43px,4.25vw,62px); line-height: 1.06; }
     .hero-copy .eyebrow { font-size: 9px; }
     h1 { font-size: 54px; }
     .hero-visual { width: min(620px,100%); min-height: 380px; margin-top: 30px; }
-    .hero-car { width: 90%; margin: 0 auto; }
-    .info-location { top: -5px; }
-    .info-mechanic { top: 35px; }
-    .info-secure { bottom: 30px; }
+    .hero-car-wrapper { width: 90%; margin: 0 auto; }
+    .info-location { top: 3%; }
+    .info-mechanic { top: 10%; }
+    .info-secure { bottom: 1%; }
     .statistics .stat-item { gap: 10px; }
     .statistics strong { font-size: 24px; }
     .statistics span { font-size: 10px; }
@@ -192,6 +199,7 @@ h1 { font-size: clamp(43px,4.25vw,62px); line-height: 1.06; }
     .final-cta > div { max-width: 60%; }
     .final-cta h2 { font-size: 26px; }
     .final-cta .button { font-size: 11px; padding: 14px 19px; gap: 10px; }
+    .final-cta .button { margin-right: 0; }
 }
 @media(max-width:560px) {
     .container { width: calc(100% - 32px); }
@@ -204,12 +212,15 @@ h1 { font-size: clamp(43px,4.25vw,62px); line-height: 1.06; }
     .trust-points { gap: 10px; font-size: 9px; }
     .trust-points li { max-width: 92px; }
     .hero-visual { min-height: 275px; margin-top: 20px; }
-    .hero-car { width: 94%; margin: 12px auto 0; }
+    .hero-car-wrapper { width: 94%; margin: 12px auto 0; }
     .floating-info strong { font-size: 9px; }
     .floating-info small { font-size: 7px; }
-    .info-mechanic { top: 5px; }
-    .info-location { top: -15px; }
-    .info-secure { bottom: 10px; right: 0; font-size: 9px; padding: 10px; max-width: 170px; }
+    .hero-car-wrapper .floating-info { max-width: 48%; padding: 8px; gap: 6px; }
+    .hero-car-wrapper .floating-info .icon { flex-shrink: 0; }
+    .hero-car-wrapper .floating-info small { white-space: normal; }
+    .info-mechanic { top: 4%; left: 0; }
+    .info-location { top: -3%; right: 0; }
+    .info-secure { bottom: 0; right: 12%; font-size: 9px; padding: 10px; max-width: 170px; }
     .statistics { grid-template-columns: repeat(2,1fr); padding: 20px 8px 12px; row-gap: 20px; }
     .statistics strong { font-size: 25px; }
     .statistics .stat-item { justify-content: flex-start; padding-left: 12px; }
