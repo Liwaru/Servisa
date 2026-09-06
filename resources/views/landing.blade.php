@@ -43,7 +43,7 @@
     <meta name="description" content="Servisa membantu Anda merawat kendaraan dengan mekanik profesional, servis di lokasi, dan biaya yang transparan.">
     <title>Servisa — Servis Kendaraan Tanpa Ribet</title>
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/landing-refinements.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/landing-refinements.css') }}?v={{ filemtime(public_path('css/landing-refinements.css')) }}">
     <script defer src="{{ asset('js/landing.js') }}"></script>
 </head>
 <body>
@@ -97,7 +97,7 @@
                 <article class="service-card reveal">
                     <div class="service-top">
                         @if (isset($serviceImages[$loop->index]))
-                            <img class="service-image" src="{{ asset('images/'.$serviceImages[$loop->index]) }}" alt="{{ $service[0] }}" width="1254" height="1254" loading="lazy" decoding="async">
+                            <img class="service-image" src="{{ asset('images/'.$serviceImages[$loop->index]) }}?v={{ filemtime(public_path('images/'.$serviceImages[$loop->index])) }}" alt="{{ $service[0] }}" width="1254" height="1254" loading="lazy" decoding="async">
                         @else
                             <x-landing-sprite sheet="stats" :index="0" class="service-inspection-icon" />
                         @endif
