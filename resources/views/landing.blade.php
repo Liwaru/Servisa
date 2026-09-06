@@ -59,7 +59,7 @@
             <div class="nav-links">
                 @foreach ($navigation as $id => $label)<a href="#{{ $id }}">{{ $label }}</a>@endforeach
             </div>
-            <div class="nav-actions"><a href="{{ route('login') }}">Masuk</a><a class="button button-small" href="{{ route('register') }}">Pesan Servis <span aria-hidden="true">↗</span></a></div>
+            <div class="nav-actions"><a href="{{ route('login') }}">Masuk</a><a class="button button-small" href="{{ route('register') }}">Pesan Servis <span aria-hidden="true">→</span></a></div>
         </nav>
     </div>
 </header>
@@ -70,7 +70,7 @@
                 <p class="eyebrow hero-enter"><span class="orange-line"></span> MEKANIK PROFESIONAL, LEBIH DEKAT DENGAN ANDA</p>
                 <h1 class="hero-enter" id="hero-title">Servis Kendaraan<br><em>Tanpa Ribet</em></h1>
                 <p class="hero-description hero-enter">Mekanik profesional siap datang ke lokasi Anda.<br> Cepat, transparan, dan terpercaya.</p>
-                <div class="hero-actions hero-enter"><a class="button" href="{{ route('register') }}">Pesan Servis Sekarang <span aria-hidden="true">↗</span></a><a class="text-link" href="#layanan">Lihat Layanan <span aria-hidden="true">↓</span></a></div>
+                <div class="hero-actions hero-enter"><a class="button" href="{{ route('register') }}">Pesan Servis Sekarang <span aria-hidden="true">→</span></a><a class="text-link" href="#layanan">Lihat Layanan <span aria-hidden="true">→</span></a></div>
                 <ul class="trust-points hero-enter"><li>Mekanik Terverifikasi</li><li>Servis di Lokasi Anda</li><li>Harga Transparan</li></ul>
             </div>
             <div class="hero-visual" aria-label="Mobil putih dengan layanan Servisa">
@@ -88,7 +88,6 @@
         @foreach (['500+' => 'Servis Selesai', '100+' => 'Mekanik Profesional', '4.9/5' => 'Rating Pelanggan', '24/7' => 'Pemesanan Layanan'] as $value => $label)
             <div class="stat-item"><x-landing-sprite sheet="stats" :index="$loop->index" /><div><strong>{{ $value }}</strong><span>{{ $label }}</span></div></div>
         @endforeach
-        <p class="presentation-note">Angka ilustrasi untuk presentasi layanan.</p>
     </section>
     <section class="section container" id="layanan" aria-labelledby="services-title">
         <div class="section-heading reveal"><div><p class="eyebrow">01 / LAYANAN KAMI</p><h2 id="services-title">Perawatan Kendaraan dalam Satu Platform</h2></div><p>Dari perawatan rutin hingga perbaikan.<br>Temukan layanan yang kendaraan Anda butuhkan.</p></div>
@@ -103,7 +102,7 @@
                         @endif
                     </div>
                     <h3>{{ $service[0] }}</h3>
-                    <div class="service-bottom"><span>Mulai dari <strong>Rp{{ $service[1] }}</strong></span><button type="button" class="detail-button" data-service-title="{{ $service[0] }}" data-service-price="{{ $service[1] }}" data-service-description="{{ $service[3] }}" aria-label="Lihat Detail {{ $service[0] }}">Lihat Detail <span aria-hidden="true">↗</span></button></div>
+                    <div class="service-bottom"><span>Mulai dari <strong>Rp{{ $service[1] }}</strong></span><button type="button" class="detail-button" data-service-title="{{ $service[0] }}" data-service-price="{{ $service[1] }}" data-service-description="{{ $service[3] }}" aria-label="Lihat Detail {{ $service[0] }}">Lihat Detail <span aria-hidden="true">→</span></button></div>
                 </article>
             @endforeach
         </div>
@@ -147,7 +146,7 @@
         <div class="faq-heading reveal"><p class="eyebrow">05 / SEBELUM MEMULAI</p><h2 id="faq-title">Ada Pertanyaan?<br>Kami Bantu Jawab.</h2><p>Beberapa hal yang perlu Anda ketahui<br>sebelum memesan layanan.</p></div>
         <div class="faq-list">@foreach ($faqs as $faq)<div class="faq-item"><h3><button type="button" class="faq-toggle" aria-expanded="false" aria-controls="faq-answer-{{ $loop->iteration }}" id="faq-question-{{ $loop->iteration }}">{{ $faq[0] }}<span aria-hidden="true">+</span></button></h3><div class="faq-answer" id="faq-answer-{{ $loop->iteration }}" role="region" aria-labelledby="faq-question-{{ $loop->iteration }}" hidden><div><p>{{ $faq[1] }}</p></div></div></div>@endforeach</div>
     </section>
-    <section class="final-cta container reveal"><div><p class="eyebrow">PERJALANAN BAIK DIMULAI DARI SINI</p><h2>Kendaraan Bermasalah?<br><span>Servisa Siap Datang.</span></h2><p>Pesan layanan sekarang dan dapatkan mekanik terpercaya langsung ke lokasi Anda.</p></div><a class="button" href="{{ route('register') }}">Pesan Servis Sekarang <span aria-hidden="true">↗</span></a></section>
+    <section class="final-cta container reveal"><div><p class="eyebrow">PERJALANAN BAIK DIMULAI DARI SINI</p><h2>Kendaraan Bermasalah?<br><span>Servisa Siap Datang.</span></h2><p>Pesan layanan sekarang dan dapatkan mekanik terpercaya langsung ke lokasi Anda.</p></div><a class="button" href="{{ route('register') }}">Pesan Servis Sekarang <span aria-hidden="true">→</span></a></section>
 </main>
 <footer class="container site-footer">
     <div class="footer-grid">
@@ -165,7 +164,7 @@
 </footer>
 <dialog class="service-dialog" aria-labelledby="dialog-title">
     <form method="dialog"><button class="dialog-close" aria-label="Tutup detail" type="submit">×</button></form>
-    <p class="eyebrow">SERVISA / INFORMASI</p><h2 id="dialog-title"></h2><p data-dialog-description></p><p class="dialog-price" data-dialog-price></p><p class="price-note" data-dialog-note>Harga dapat berbeda tergantung jenis kendaraan, kondisi kendaraan, dan kebutuhan sparepart.</p><a class="button" data-dialog-cta href="{{ route('register') }}">Pesan Servis <span aria-hidden="true">↗</span></a>
+    <p class="eyebrow">SERVISA / INFORMASI</p><h2 id="dialog-title"></h2><p data-dialog-description></p><p class="dialog-price" data-dialog-price></p><p class="price-note" data-dialog-note>Harga dapat berbeda tergantung jenis kendaraan, kondisi kendaraan, dan kebutuhan sparepart.</p><a class="button" data-dialog-cta href="{{ route('register') }}">Pesan Servis <span aria-hidden="true">→</span></a>
 </dialog>
 </body>
 </html>

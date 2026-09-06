@@ -26,14 +26,14 @@ h1 { font-size: clamp(43px,4.25vw,62px); line-height: 1.06; }
 .trust-points li:before { font-size: 15px; }
 .hero-visual { min-height: 420px; align-self: end; }
 .visual-word, .hero-orbit, .visual-caption { display: none; }
-.hero-car { width: 118%; margin-left: -9%; margin-top: -20px; filter: drop-shadow(0 17px 10px #13365825); }
+.hero-car { width: 100%; max-width: 100%; margin-left: -7%; margin-top: 30px; filter: drop-shadow(0 17px 10px #13365825); }
 .info-mechanic { top: 33px; left: 1%; }
-.info-location { top: 0; bottom: auto; right: 0; }
+.info-location { top: 0; bottom: auto; right: 7%; }
 .info-secure { bottom: 32px; left: auto; right: 3%; padding: 15px; font-size: 12px; max-width: 190px; }
 .floating-info { box-shadow: 0 12px 25px #2f689919; padding: 14px 16px; border: 0; }
 .floating-info strong { font-size: 12px; }
 .floating-info small { font-size: 10px; }
-.statistics { margin-top: -28px; z-index: 3; background: linear-gradient(#fff,#f5f9ff); border: 1px solid #dce8f5; border-radius: 14px; padding: 23px 14px 13px; box-shadow: 0 8px 28px #224e8510; row-gap: 10px; }
+.statistics { margin-top: -28px; z-index: 3; background: linear-gradient(#fff,#f5f9ff); border: 1px solid #dce8f5; border-radius: 14px; padding: 23px 14px; box-shadow: 0 8px 28px #224e8510; row-gap: 10px; }
 .statistics .stat-item { display: flex; align-items: center; justify-content: center; gap: 17px; text-align: left; }
 .statistics strong { font-size: 28px; line-height: 1.2; }
 .statistics span { font-size: 12px; margin-top: 4px; }
@@ -54,7 +54,8 @@ h1 { font-size: clamp(43px,4.25vw,62px); line-height: 1.06; }
 .service-bottom { border: 0; padding-top: 7px; margin-top: 0; }
 .service-bottom > span { font-size: 12px; }
 .service-bottom strong { display: block; margin: 2px 0 0; font-size: 18px; letter-spacing: -.02em; }
-.detail-button { font-size: 12px; padding-top: 13px; }
+.detail-button { justify-content: flex-start; gap: 8px; width: fit-content; font-size: 12px; padding-top: 13px; }
+.detail-button span { font-size: 17px; line-height: 1; }
 #layanan .price-note { text-align: center; margin-top: 18px; }
 .vehicle-section { padding: 35px 0; background: linear-gradient(90deg,#031527f5,#031a32de),url('../images/dark-workshop-bg.png') center / cover; }
 .vehicle-layout { display: grid; grid-template-columns: 1fr 1.45fr .52fr; align-items: center; gap: 18px; }
@@ -79,7 +80,7 @@ h1 { font-size: clamp(43px,4.25vw,62px); line-height: 1.06; }
 .steps li { padding-left: 51px; }
 .step-number { position: absolute; top: 6px; left: 0; width: 30px; height: 30px; font-size: 12px; color: white; background: #0672ff; }
 .sprite-steps { width: 45px; height: 45px; margin-bottom: 13px; }
-.steps li:not(:last-child):after { left: 108px; top: 28px; right: -13px; background: #acd1fb; }
+.steps li:not(:last-child):after { left: 108px; top: 22px; right: -13px; background: #acd1fb; }
 .steps h3 { font-size: 17px; }
 .steps p { font-size: 12px; margin-top: 8px; }
 .benefits-section { background: linear-gradient(90deg,#f7fbff,#f0f7ff,#fff); }
@@ -104,6 +105,7 @@ h1 { font-size: clamp(43px,4.25vw,62px); line-height: 1.06; }
 .stars { font-size: 11px; }
 .faq-section { padding-block: 24px 55px; }
 .faq-toggle { font-size: 14px; padding-block: 20px; }
+.faq-toggle span { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 24px; width: 24px; height: 24px; line-height: 1; }
 .faq-toggle[aria-expanded=true] span { transform: none; }
 .final-cta { isolation: isolate; padding: 32px 38px; border-radius: 14px; min-height: 210px; background: #03254b; }
 /* Zoom into the mechanic-only right side; the supplied banner has baked-in text on its left. */
@@ -165,7 +167,7 @@ h1 { font-size: clamp(43px,4.25vw,62px); line-height: 1.06; }
     .hero-copy .eyebrow { font-size: 9px; }
     h1 { font-size: 54px; }
     .hero-visual { width: min(620px,100%); min-height: 380px; margin-top: 30px; }
-    .hero-car { width: 105%; margin: -35px 0 0 -2%; }
+    .hero-car { width: 90%; margin: 0 auto; }
     .info-location { top: -5px; }
     .info-mechanic { top: 35px; }
     .info-secure { bottom: 30px; }
@@ -202,7 +204,7 @@ h1 { font-size: clamp(43px,4.25vw,62px); line-height: 1.06; }
     .trust-points { gap: 10px; font-size: 9px; }
     .trust-points li { max-width: 92px; }
     .hero-visual { min-height: 275px; margin-top: 20px; }
-    .hero-car { width: 110%; margin: -15px 0 0 -5%; }
+    .hero-car { width: 94%; margin: 12px auto 0; }
     .floating-info strong { font-size: 9px; }
     .floating-info small { font-size: 7px; }
     .info-mechanic { top: 5px; }
