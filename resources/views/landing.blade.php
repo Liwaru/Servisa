@@ -9,6 +9,7 @@
         ['Ban', '600.000', 'Traksi yang baik, kendali yang lebih nyaman.', 'Pemeriksaan kondisi ban dan kebutuhan penggantian sesuai ukuran serta spesifikasi kendaraan.'],
         ['Pemeriksaan Umum', '150.000', 'Kenali kondisi kendaraan lebih awal.', 'Pemeriksaan umum untuk membantu mengenali kondisi kendaraan dan rekomendasi perawatan selanjutnya.'],
     ];
+    $serviceImages = ['service-oil.png', 'service-tuneup.png', 'service-engine.png', 'service-brake.png', 'service-battery.png', 'service-tire.png'];
     $steps = [
         ['Pilih Layanan', 'Temukan perawatan yang sesuai dengan kebutuhan kendaraan Anda.'],
         ['Tentukan Lokasi', 'Tentukan lokasi dan ajukan jadwal yang nyaman untuk Anda.'],
@@ -94,7 +95,13 @@
         <div class="service-grid">
             @foreach ($services as $service)
                 <article class="service-card reveal">
-                    <div class="service-top"><x-landing-sprite sheet="service" :index="$loop->index" /></div>
+                    <div class="service-top">
+                        @if (isset($serviceImages[$loop->index]))
+                            <img class="service-image" src="{{ asset('images/'.$serviceImages[$loop->index]) }}" alt="{{ $service[0] }}" width="1254" height="1254" loading="lazy" decoding="async">
+                        @else
+                            <x-landing-sprite sheet="stats" :index="0" class="service-inspection-icon" />
+                        @endif
+                    </div>
                     <h3>{{ $service[0] }}</h3>
                     <div class="service-bottom"><span>Mulai dari <strong>Rp{{ $service[1] }}</strong></span><button type="button" class="detail-button" data-service-title="{{ $service[0] }}" data-service-price="{{ $service[1] }}" data-service-description="{{ $service[3] }}" aria-label="Lihat Detail {{ $service[0] }}">Lihat Detail <span aria-hidden="true">↗</span></button></div>
                 </article>
