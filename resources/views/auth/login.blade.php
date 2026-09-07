@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/password-toggle.css') }}">
 </head>
 <body>
+<x-servisa-loader overlay preload text="Memuat Servisa..." />
 <main class="login-layout">
     @include('auth.partials.brand-panel')
 
@@ -62,7 +63,6 @@
         </div>
     </section>
 </main>
-<x-servisa-loader overlay text="Memverifikasi akun..." />
 <script>
     const toggle = document.querySelector('[data-password-toggle]');
     const password = document.getElementById('password');

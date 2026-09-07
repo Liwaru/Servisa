@@ -15,6 +15,7 @@
     </style>
 </head>
 <body>
+<x-servisa-loader overlay preload text="Memuat Servisa..." />
 <main class="card">
     <span class="badge">{{ $role }}</span>
     <h1>Halo, {{ session('username') }}!</h1>
@@ -24,6 +25,5 @@
         <button type="submit">Logout</button>
     </form>
 </main>
-<x-servisa-loader overlay text="Memuat data..." />
 </body>
 </html>

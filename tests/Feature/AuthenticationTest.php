@@ -112,18 +112,18 @@ class AuthenticationTest extends TestCase
 
     public function test_global_servisa_loader_is_available_on_application_pages(): void
     {
-        $this->assertFileExists(public_path('animations/wrench-loading.json'));
+        $this->assertFileExists(public_path('images/Wrench.json'));
         $this->assertFileExists(public_path('css/servisa-loader.css'));
         $this->assertFileExists(public_path('js/servisa-loader.js'));
         $this->assertIsArray(json_decode(
-            file_get_contents(public_path('animations/wrench-loading.json')),
+            file_get_contents(public_path('images/Wrench.json')),
             true,
             flags: JSON_THROW_ON_ERROR,
         ));
 
         $this->get('/login')->assertOk()
             ->assertSee('servisa-loader-overlay')
-            ->assertSee('animations/wrench-loading.json')
+            ->assertSee('images/Wrench.json')
             ->assertSee('js/servisa-loader.js')
             ->assertSee('Memverifikasi akun...');
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CustomerDashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'landing')->name('home');
@@ -15,8 +16,14 @@ Route::middleware('guest')->group(function (): void {
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
+Route::get('/dashboard', [CustomerDashboardController::class, 'index'])
+    ->middleware(['auth', 'level:1'])->name('dashboard');
+
 Route::middleware(['auth'])->prefix('dashboard')->name('dashboard.')->group(function (): void {
-    Route::view('/pelanggan', 'dashboard', ['role' => 'Pelanggan'])->middleware('level:1')->name('pelanggan');
+    Route::get('/pelanggan', [CustomerDashboardController::class, 'index'])->middleware('level:1')->name('pelanggan');
+    Route::get('/pelanggan/{section}', [CustomerDashboardController::class, 'section'])
+        ->where('section', 'pesan-servis|pesanan|kendaraan|pembayaran|riwayat|notifikasi|profil|pencarian')
+        ->middleware('level:1')->name('pelanggan.section');
     Route::view('/mekanik', 'dashboard', ['role' => 'Mekanik'])->middleware('level:2')->name('mekanik');
     Route::view('/admin', 'dashboard', ['role' => 'Admin'])->middleware('level:3')->name('admin');
     Route::view('/pemilik', 'dashboard', ['role' => 'Pemilik'])->middleware('level:4')->name('pemilik');

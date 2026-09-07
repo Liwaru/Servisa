@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="{{ asset('css/register.css') }}">
 </head>
 <body>
+<x-servisa-loader overlay preload text="Memuat Servisa..." />
 <main class="login-layout register-page">
     @include('auth.partials.brand-panel')
 
@@ -72,7 +73,6 @@
         </div>
     </section>
 </main>
-<x-servisa-loader overlay text="Membuat akun..." />
 <script>
     document.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
         const input = document.getElementById(toggle.dataset.passwordToggle);

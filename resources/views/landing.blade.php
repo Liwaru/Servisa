@@ -47,6 +47,7 @@
     <script defer src="{{ asset('js/landing.js') }}"></script>
 </head>
 <body>
+<x-servisa-loader overlay preload text="Memuat Servisa..." />
 <a class="skip-link" href="#konten">Langsung ke konten</a>
 <header class="site-header">
     <div class="container nav-shell">
