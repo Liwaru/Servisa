@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <x-favicon />
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#071e38">
@@ -23,7 +24,7 @@
             @foreach ($navigation as [$key, $icon, $label])
                 <a class="d-nav-item {{ $activePage === $key ? 'is-active' : '' }}" href="{{ $key === 'beranda' ? route('dashboard') : route('dashboard.pelanggan.section', $key) }}" @if($activePage === $key) aria-current="page" @endif>
                     <x-dashboard-icon :name="$icon" /><span>{{ $label }}</span>
-                    @if ($key === 'notifikasi')<span class="d-count">{{ count($notifications) }}</span>@endif
+                    @if ($key === 'notifikasi' && count($notifications) > 0)<span class="d-count" aria-label="{{ count($notifications) }} notifikasi terbaru ditampilkan" title="Jumlah notifikasi terbaru yang ditampilkan, bukan jumlah belum dibaca">{{ count($notifications) }}</span>@endif
                 </a>
             @endforeach
         </nav>
@@ -39,7 +40,7 @@
                 <button type="submit" aria-label="Cari"><x-dashboard-icon name="search" /></button><input type="search" name="q" maxlength="100" aria-label="Cari layanan, status pesanan, atau bantuan" placeholder="Cari layanan, status pesanan, atau bantuan..." value="{{ $query ?? '' }}">
             </form>
             <div class="d-account-actions">
-                <a class="d-bell d-icon-button" href="{{ route('dashboard.pelanggan.section', 'notifikasi') }}" aria-label="Notifikasi: {{ count($notifications) }} contoh pemberitahuan"><x-dashboard-icon name="bell" /><i></i></a>
+                <a class="d-bell d-icon-button" href="{{ route('dashboard.pelanggan.section', 'notifikasi') }}" aria-label="Notifikasi: {{ count($notifications) }} pemberitahuan terbaru"><x-dashboard-icon name="bell" />@if(count($notifications))<i></i>@endif</a>
                 <details class="d-profile">
                     <summary><span class="d-avatar">{{ $initials }}</span><span class="d-profile-name"><strong>{{ $displayName }}</strong><small>Pelanggan</small></span><x-dashboard-icon name="chevron-down" /></summary>
                     <div class="d-profile-menu"><a href="{{ route('dashboard.pelanggan.section', 'profil') }}"><x-dashboard-icon name="user" />Profil saya</a><form method="POST" action="{{ route('logout') }}" data-servisa-loader-text="Keluar dari akun...">@csrf<button type="submit"><x-dashboard-icon name="log-out" />Keluar</button></form></div>
@@ -47,7 +48,6 @@
             </div>
         </header>
         <main id="dashboard-content" tabindex="-1">@yield('content')</main>
-        <p class="d-demo-note">Mode pratinjau · Pesanan, kendaraan, pembayaran, dan notifikasi adalah data contoh, bukan transaksi akun Anda.</p>
     </div>
 </div>
 </body>

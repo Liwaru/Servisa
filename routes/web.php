@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerDashboardController;
+use App\Http\Controllers\CustomerProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'landing')->name('home');
@@ -20,6 +21,8 @@ Route::get('/dashboard', [CustomerDashboardController::class, 'index'])
     ->middleware(['auth', 'level:1'])->name('dashboard');
 
 Route::middleware(['auth'])->prefix('dashboard')->name('dashboard.')->group(function (): void {
+    Route::patch('/pelanggan/profil', [CustomerProfileController::class, 'update'])->middleware('level:1')->name('pelanggan.profile.update');
+    Route::get('/pelanggan/profil/foto', [CustomerProfileController::class, 'photo'])->middleware('level:1')->name('pelanggan.profile.photo');
     Route::get('/pelanggan', [CustomerDashboardController::class, 'index'])->middleware('level:1')->name('pelanggan');
     Route::get('/pelanggan/{section}', [CustomerDashboardController::class, 'section'])
         ->where('section', 'pesan-servis|pesanan|kendaraan|pembayaran|riwayat|notifikasi|profil|pencarian')

@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
+
+class CustomerProfileController extends Controller
+{
+    public function update(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $data = $request->validate([
+            'nama_lengkap' => ['required', 'string', 'max:100'],
+            'no_hp' => ['required', 'string', 'max:255', Rule::unique('users', 'no_hp')->ignore($user->id_user, 'id_user')],
+            'email' => ['nullable', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id_user, 'id_user')],
+            'alamat' => ['nullable', 'string', 'max:1000'],
+            'foto_profil' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+        unset($data['foto_profil']);
+        $newPath = null;
+        $oldPath = null;
+        try {
+            if ($request->hasFile('foto_profil')) {
+                $newPath = $request->file('foto_profil')->store('profile-photos/'.$user->id_user, 'public');
+                abort_unless($newPath, 500, 'Foto profil gagal disimpan.');
+                $data['foto_profil'] = $newPath;
+            }
+            DB::transaction(function () use ($user, $data, &$oldPath): void {
+                $current = $user->newQuery()->whereKey($user->id_user)->lockForUpdate()->firstOrFail();
+                $oldPath = $current->foto_profil;
+                // Only validated profile fields; supplied IDs, roles and passwords are ignored.
+                $current->update($data);
+            });
+        } catch (Throwable $error) {
+            if ($newPath) {
+                Storage::disk('public')->delete($newPath);
+            }
+            throw $error;
+        }
+        if ($newPath && $oldPath && $this->ownedPhoto($oldPath, $user->id_user)
+            && ! $user->newQuery()->where('foto_profil', $oldPath)->exists()) {
+            Storage::disk('public')->delete($oldPath);
+        }
+
+        return redirect()->route('dashboard.pelanggan.section', 'profil')->with('success', 'Profil berhasil diperbarui.');
+    }
+
+    public function photo(Request $request): StreamedResponse
+    {
+        $user = $request->user();
+        $path = $user->foto_profil;
+        abort_unless($path && $this->ownedPhoto($path, $user->id_user) && Storage::disk('public')->exists($path), 404);
+
+        return Storage::disk('public')->response($path, null, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+    }
+
+    private function ownedPhoto(string $path, int $id): bool
+    {
+        return (bool) preg_match('#^profile-photos/'.$id.'/[a-zA-Z0-9]+\.(jpg|jpeg|png|webp)$#', $path);
+    }
+}

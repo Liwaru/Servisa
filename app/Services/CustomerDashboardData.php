@@ -2,56 +2,207 @@
 
 namespace App\Services;
 
-/** Presentation fixtures only. Replace this service with customer-scoped queries later. */
+use App\Models\Layanan;
+use App\Models\Pembayaran;
+use App\Models\RiwayatStatus;
+use App\Models\Servis;
+use App\Models\User;
+use Carbon\CarbonInterface;
+
 class CustomerDashboardData
 {
-    public function get(): array
+    private const STATUS_LABELS = [
+        'menunggu' => 'Menunggu Konfirmasi', 'diterima' => 'Pesanan Diterima',
+        'mekanik_ditugaskan' => 'Mekanik Ditugaskan', 'menuju_lokasi' => 'Mekanik Dalam Perjalanan',
+        'tiba_di_lokasi' => 'Mekanik Tiba di Lokasi', 'pemeriksaan' => 'Pemeriksaan Kendaraan',
+        'dalam_perbaikan' => 'Servis Berlangsung', 'selesai_servis' => 'Servis Selesai',
+        'selesai' => 'Selesai', 'dibatalkan' => 'Dibatalkan',
+    ];
+
+    private const STEP_INDEX = [
+        'menunggu' => 0, 'diterima' => 0, 'mekanik_ditugaskan' => 1,
+        'menuju_lokasi' => 2, 'tiba_di_lokasi' => 3, 'pemeriksaan' => 4,
+        'dalam_perbaikan' => 4, 'selesai_servis' => 4, 'selesai' => 5,
+    ];
+
+    public function get(User $user): array
     {
         return [
-            'isDemo' => true,
             'navigation' => [
                 ['beranda', 'house', 'Beranda'], ['pesan-servis', 'calendar-plus', 'Pesan Servis'],
                 ['pesanan', 'clipboard-list', 'Pesanan Saya'], ['kendaraan', 'car-front', 'Kendaraan Saya'],
                 ['pembayaran', 'credit-card', 'Pembayaran'], ['riwayat', 'history', 'Riwayat Servis'],
                 ['notifikasi', 'bell', 'Notifikasi'], ['profil', 'user', 'Profil'],
             ],
-            'stats' => [
-                ['icon' => 'wrench', 'label' => 'Servis Aktif', 'value' => '1', 'caption' => 'Sedang berlangsung'],
-                ['icon' => 'car-front', 'label' => 'Kendaraan Saya', 'value' => '2', 'caption' => 'Total kendaraan'],
-                ['icon' => 'calendar-days', 'label' => 'Jadwal Berikutnya', 'value' => '7 Sep 2026', 'caption' => '15:00 WIB'],
-                ['icon' => 'receipt-text', 'label' => 'Total Pembayaran', 'value' => 'Rp 320.000', 'caption' => 'Bulan ini'],
-            ],
-            'activeOrder' => [
-                'service' => 'Ganti Oli & General Check', 'vehicle' => 'Toyota Avanza', 'plate' => 'B 1234 XYZ',
-                'date' => '7 Sep 2026', 'time' => '15:00 WIB', 'address' => 'Jl. Melati No. 12, Jakarta Selatan',
-                'status' => 'Mekanik Dalam Perjalanan', 'currentStep' => 2,
-            ],
+            'stats' => $this->getStats($user),
+            'activeOrder' => $this->getActiveOrder($user),
             'steps' => [
                 ['clipboard-check', 'Pesanan Dibuat'], ['user-cog', 'Mekanik Ditugaskan'],
                 ['car-front', 'Dalam Perjalanan'], ['map-pin', 'Tiba di Lokasi'],
                 ['wrench', 'Servis Berlangsung'], ['circle-check', 'Selesai'],
             ],
-            'vehicles' => [
-                ['brand' => 'TOYOTA', 'name' => 'Toyota Avanza', 'plate' => 'B 1234 XYZ', 'detail' => '2022 · 1.5 G'],
-                ['brand' => 'HONDA', 'name' => 'Honda Brio', 'plate' => 'B 5678 ABC', 'detail' => '2021 · 1.2 E'],
-            ],
-            'services' => [
-                ['slug' => 'ganti-oli', 'icon' => 'droplet', 'name' => 'Ganti Oli'],
-                ['slug' => 'tune-up', 'icon' => 'settings', 'name' => 'Tune Up'],
-                ['slug' => 'servis-mesin', 'icon' => 'wrench', 'name' => 'Servis Mesin'],
-                ['slug' => 'rem', 'icon' => 'disc-3', 'name' => 'Rem & Kaki-kaki'],
-                ['slug' => 'aki', 'icon' => 'battery-charging', 'name' => 'Aki'],
-                ['slug' => 'ban', 'icon' => 'circle-dot', 'name' => 'Ban'],
-            ],
-            'serviceHistory' => [
-                ['service' => 'Tune Up', 'vehicle' => 'Honda Brio', 'plate' => 'B 5678 ABC', 'date' => '12 Agu 2026', 'price' => 'Rp 450.000', 'status' => 'Selesai'],
-                ['service' => 'Ganti Oli', 'vehicle' => 'Toyota Avanza', 'plate' => 'B 1234 XYZ', 'date' => '3 Jun 2026', 'price' => 'Rp 320.000', 'status' => 'Selesai'],
-            ],
-            'notifications' => [
-                ['icon' => 'car-front', 'title' => 'Mekanik sedang dalam perjalanan', 'description' => 'Pesanan #SV-20260907-001', 'time' => '5 menit lalu', 'success' => false],
-                ['icon' => 'badge-check', 'title' => 'Pembayaran berhasil', 'description' => 'Pesanan #SV-20260812-003', 'time' => '3 hari lalu', 'success' => true],
-                ['icon' => 'calendar-days', 'title' => 'Pengingat servis rutin', 'description' => 'Saatnya servis kendaraan Anda', 'time' => '1 minggu lalu', 'success' => false],
-            ],
+            'vehicles' => $this->getVehicles($user),
+            'services' => $this->getPopularServices(),
+            'serviceHistory' => $this->getRecentHistory($user),
+            'notifications' => $this->getNotifications($user),
         ];
+    }
+
+    public function getStats(User $user): array
+    {
+        $active = $user->servis()->active()->count();
+        $vehicles = $user->kendaraan()->count();
+        $next = $user->servis()->active()->where('tanggal_servis', '>=', now())
+            ->orderBy('tanggal_servis')->orderBy('id_servis')->first();
+        $paid = Pembayaran::whereHas('servis', fn ($q) => $q->where('id_pelanggan', $user->id_user))
+            ->where('status', 'berhasil')->sum('jumlah');
+
+        return [
+            ['icon' => 'wrench', 'label' => 'Servis Aktif', 'value' => (string) $active, 'caption' => $active ? 'Sedang berlangsung' : 'Tidak ada servis aktif'],
+            ['icon' => 'car-front', 'label' => 'Kendaraan Saya', 'value' => (string) $vehicles, 'caption' => $vehicles ? 'Total kendaraan' : 'Belum ada kendaraan'],
+            ['icon' => 'calendar-days', 'label' => 'Jadwal Berikutnya', 'value' => $next ? $this->date($next->tanggal_servis) : 'Belum Ada', 'caption' => $next ? $this->time($next->tanggal_servis) : 'Belum ada jadwal'],
+            ['icon' => 'receipt-text', 'label' => 'Total Pembayaran', 'value' => $this->rupiah($paid), 'caption' => 'Total pembayaran'],
+        ];
+    }
+
+    public function getActiveOrder(User $user): ?array
+    {
+        $order = $user->servis()->active()->with([
+            'kendaraan' => fn ($q) => $q->where('id_pelanggan', $user->id_user),
+            'detailServis.layanan', 'penugasanMekanik.mekanik',
+            'riwayatStatus' => fn ($q) => $q->orderBy('waktu')->orderBy('id_riwayat'),
+        ])->orderByRaw("CASE WHEN status_servis NOT IN ('menunggu', 'diterima', 'mekanik_ditugaskan') THEN 0 ELSE 1 END")
+            ->orderByDesc('tanggal_servis')->orderByDesc('created_at')->orderByDesc('id_servis')->first();
+        if (! $order) {
+            return null;
+        }
+        $current = self::STEP_INDEX[$order->status_servis] ?? 0;
+        $visited = $order->riwayatStatus->map(fn ($event) => self::STEP_INDEX[$event->status] ?? null)->filter(fn ($step) => $step !== null);
+        $states = [];
+        foreach (range(0, 5) as $step) {
+            $states[] = $step === $current ? 'current' : ($step < $current && $visited->contains($step) ? 'completed' : 'upcoming');
+        }
+        $assignment = $order->penugasanMekanik->sortByDesc('tanggal_ditugaskan')->first();
+
+        return [
+            'code' => $order->kode_servis, 'service' => $this->serviceTitle($order),
+            'vehicle' => $this->vehicleName($order), 'plate' => $order->kendaraan?->no_polisi ?? '-',
+            'date' => $this->date($order->tanggal_servis), 'time' => $this->time($order->tanggal_servis),
+            'address' => $order->alamat_lokasi ?: ($order->jenis_servis === 'bengkel' ? 'Servisa Workshop' : 'Lokasi belum tersedia'),
+            'status' => $this->statusLabel($order->status_servis), 'statusKey' => $order->status_servis,
+            'currentStep' => $current, 'stepStates' => $states,
+            'mechanic' => $assignment?->mekanik?->username,
+        ];
+    }
+
+    public function getVehicles(User $user): array
+    {
+        return $user->kendaraan()->orderByDesc('created_at')->orderByDesc('id_kendaraan')->limit(2)->get()
+            ->map(fn ($vehicle) => [
+                'brand' => mb_strtoupper($vehicle->merk), 'name' => trim($vehicle->merk.' '.$vehicle->model),
+                'plate' => $vehicle->no_polisi,
+                'detail' => collect([$vehicle->tahun, $vehicle->warna])->filter()->implode(' · '),
+            ])->all();
+    }
+
+    public function getPopularServices(): array
+    {
+        return Layanan::where('status', 'aktif')->orderBy('id_layanan')->limit(6)->get()
+            ->map(fn ($service) => ['slug' => (string) $service->id_layanan, 'icon' => $this->serviceIcon($service->nama_layanan), 'name' => $service->nama_layanan])->all();
+    }
+
+    public function getRecentHistory(User $user): array
+    {
+        return $user->servis()->where('status_servis', 'selesai')->with([
+            'kendaraan' => fn ($q) => $q->where('id_pelanggan', $user->id_user),
+            'detailServis.layanan', 'pembayaran' => fn ($q) => $q->where('status', 'berhasil'),
+        ])->orderByDesc('tanggal_selesai')->orderByDesc('created_at')->orderByDesc('id_servis')->limit(2)->get()
+            ->map(fn ($order) => [
+                'code' => $order->kode_servis, 'service' => $this->serviceTitle($order),
+                'vehicle' => $this->vehicleName($order), 'plate' => $order->kendaraan?->no_polisi ?? '-',
+                'date' => $this->date($order->tanggal_selesai ?? $order->created_at),
+                'price' => $this->rupiah($order->total_biaya), 'status' => $this->statusLabel($order->status_servis),
+                'paymentMethod' => $order->pembayaran?->metode,
+            ])->all();
+    }
+
+    public function getNotifications(User $user): array
+    {
+        // The latest three from each source suffice to select the latest three overall.
+        $events = RiwayatStatus::whereHas('servis', fn ($q) => $q->where('id_pelanggan', $user->id_user))
+            ->orderByDesc('waktu')->orderByDesc('id_riwayat')->limit(3)->get()->map(fn ($event) => [
+                'icon' => in_array($event->status, ['selesai', 'selesai_servis']) ? 'circle-check' : 'wrench',
+                'title' => match ($event->status) {
+                    'menuju_lokasi' => 'Mekanik sedang dalam perjalanan',
+                    'tiba_di_lokasi' => 'Mekanik telah tiba di lokasi',
+                    'dalam_perbaikan' => 'Servis kendaraan sedang berlangsung',
+                    'selesai_servis' => 'Servis kendaraan telah selesai',
+                    'selesai' => 'Pesanan servis selesai', 'dibatalkan' => 'Pesanan servis dibatalkan',
+                    default => $this->statusLabel($event->status),
+                },
+                'description' => $event->catatan ?: $this->statusLabel($event->status),
+                'timestamp' => $event->waktu, 'success' => in_array($event->status, ['selesai', 'selesai_servis']),
+            ]);
+        $payments = Pembayaran::whereHas('servis', fn ($q) => $q->where('id_pelanggan', $user->id_user))
+            ->where('status', 'berhasil')->whereNotNull('tanggal_bayar')->orderByDesc('tanggal_bayar')->orderByDesc('id_pembayaran')->limit(3)->get()
+            ->map(fn ($payment) => [
+                'icon' => 'badge-check', 'title' => 'Pembayaran berhasil',
+                'description' => $this->rupiah($payment->jumlah).' · '.strtoupper($payment->payment_channel ?: $payment->metode),
+                'timestamp' => $payment->tanggal_bayar, 'success' => true,
+            ]);
+
+        return $events->concat($payments)->sortByDesc('timestamp')->take(3)->map(function ($event) {
+            $event['time'] = $event['timestamp']?->copy()->locale('id')->diffForHumans() ?? 'Waktu belum tersedia';
+            unset($event['timestamp']);
+
+            return $event;
+        })->values()->all();
+    }
+
+    public function serviceTitle(Servis $order): string
+    {
+        $names = $order->detailServis->sortBy('id_detail')->map(fn ($detail) => $detail->layanan?->nama_layanan)->filter()->unique()->values();
+        if ($names->isEmpty()) {
+            return 'Servis Kendaraan';
+        }
+
+        return $names->count() > 2 ? $names->first().' + '.($names->count() - 1).' layanan lainnya' : $names->implode(' & ');
+    }
+
+    private function vehicleName(Servis $order): string
+    {
+        return $order->kendaraan ? trim($order->kendaraan->merk.' '.$order->kendaraan->model) : 'Kendaraan tidak tersedia';
+    }
+
+    private function statusLabel(string $status): string
+    {
+        return self::STATUS_LABELS[$status] ?? 'Status belum tersedia';
+    }
+
+    private function rupiah(int|float|string $value): string
+    {
+        return 'Rp '.number_format((float) $value, 0, ',', '.');
+    }
+
+    private function date(?CarbonInterface $date): string
+    {
+        return $date?->copy()->timezone('Asia/Jakarta')->locale('id')->translatedFormat('j M Y') ?? 'Belum dijadwalkan';
+    }
+
+    private function time(?CarbonInterface $date): string
+    {
+        return $date ? $date->copy()->timezone('Asia/Jakarta')->format('H:i').' WIB' : 'Jam belum tersedia';
+    }
+
+    private function serviceIcon(string $name): string
+    {
+        $name = mb_strtolower($name);
+
+        return match (true) {
+            str_contains($name, 'oli') => 'droplet', str_contains($name, 'rem') => 'disc-3',
+            str_contains($name, 'ban') => 'circle-dot', str_contains($name, 'kelistrikan'), str_contains($name, 'aki') => 'battery-charging',
+            str_contains($name, 'tune'), str_contains($name, 'cvt') => 'settings',
+            default => 'wrench',
+        };
     }
 }

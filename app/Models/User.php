@@ -5,8 +5,10 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
 {
@@ -14,6 +16,32 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $primaryKey = 'id_user';
+
+    public function getDisplayNameAttribute(): string
+    {
+        return trim((string) $this->nama_lengkap) ?: $this->username;
+    }
+
+    public function getProfilePhotoUrlAttribute(): ?string
+    {
+        $path = $this->foto_profil;
+        if (! $path || ! preg_match('#^profile-photos/'.$this->id_user.'/[a-zA-Z0-9]+\.(jpg|jpeg|png|webp)$#', $path)
+            || ! Storage::disk('public')->exists($path)) {
+            return null;
+        }
+
+        return route('dashboard.pelanggan.profile.photo');
+    }
+
+    public function kendaraan(): HasMany
+    {
+        return $this->hasMany(Kendaraan::class, 'id_pelanggan', 'id_user');
+    }
+
+    public function servis(): HasMany
+    {
+        return $this->hasMany(Servis::class, 'id_pelanggan', 'id_user');
+    }
 
     /**
      * The attributes that are mass assignable.
@@ -26,6 +54,10 @@ class User extends Authenticatable
         'password',
         'level',
         'status_akun',
+        'nama_lengkap',
+        'email',
+        'alamat',
+        'foto_profil',
     ];
 
     /**

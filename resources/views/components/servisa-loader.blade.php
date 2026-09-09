@@ -5,6 +5,7 @@
 ])
 
 @once
+    <link rel="stylesheet" href="{{ asset('css/servisa-global.css') }}?v={{ filemtime(public_path('css/servisa-global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/servisa-loader.css') }}?v={{ filemtime(public_path('css/servisa-loader.css')) }}">
     <script async src="{{ asset('vendor/lottie.min.js') }}?v=5.12.2" onload="window.dispatchEvent(new Event('servisa:lottie-ready'))"></script>
     <script defer src="{{ asset('js/servisa-loader.js') }}?v={{ filemtime(public_path('js/servisa-loader.js')) }}"></script>

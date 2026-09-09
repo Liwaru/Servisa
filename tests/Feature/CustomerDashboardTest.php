@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Services\CustomerDashboardData;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class CustomerDashboardTest extends TestCase
@@ -25,15 +27,18 @@ class CustomerDashboardTest extends TestCase
             $response = $this->actingAs($user)->get($path)->assertOk()
                 ->assertSee('Halo, pelanggan_uji!')->assertSee('Pesanan Aktif')->assertSee('Kendaraan Saya')
                 ->assertSee('Layanan Populer')->assertSee('Riwayat Servis Terakhir')->assertSee('Notifikasi Terbaru')
-                ->assertSee('data contoh')->assertSee('lucide-car-front')->assertSee('TOYOTA')->assertSee('HONDA')
+                ->assertDontSee('data contoh')->assertSee('lucide-car-front')->assertSee('Belum Ada Kendaraan')
                 ->assertSee('images/Wrench.json')->assertSee('page-loading');
             $this->assertSame(1, substr_count($response->getContent(), 'id="servisa-loader-overlay"'));
-            $this->assertSame(6, substr_count($response->getContent(), 'class="d-step-icon"'));
+            $response->assertSee('Belum Ada Servis Aktif');
         }
     }
 
     public function test_sidebar_destinations_are_safe_and_search_works(): void
     {
+        DB::table('layanan')->insert([
+            'nama_layanan' => 'Ganti Oli Motor', 'kategori' => 'servis', 'jenis_kendaraan' => 'motor', 'harga' => 15000, 'status' => 'aktif',
+        ]);
         $this->actingAs(User::factory()->create(['level' => 1]));
         foreach (['pesan-servis', 'pesanan', 'kendaraan', 'pembayaran', 'riwayat', 'notifikasi', 'profil'] as $section) {
             $this->get('/dashboard/pelanggan/'.$section)->assertOk();
@@ -61,10 +66,23 @@ class CustomerDashboardTest extends TestCase
         $this->assertStringContainsString('dashboard-hero-banner.png', $heroCss);
         $this->assertStringNotContainsString('dark-workshop-bg.png', $heroCss);
         $this->assertStringNotContainsString('car-hero.png', $heroCss);
-        $data = app(\App\Services\CustomerDashboardData::class)->get();
+        $data = app(CustomerDashboardData::class)->get(User::factory()->create(['level' => 1]));
         $icons = array_merge(array_column($data['navigation'], 1), array_column($data['stats'], 'icon'), array_column($data['services'], 'icon'), array_column($data['steps'], 0), array_column($data['notifications'], 'icon'));
         foreach ($icons as $icon) {
             $this->assertFileExists(resource_path('icons/lucide/'.$icon.'.svg'));
         }
+    }
+
+    public function test_how_it_works_is_a_single_accessible_modal_not_a_landing_link(): void
+    {
+        $response = $this->actingAs(User::factory()->create(['level' => 1]))->get('/dashboard')->assertOk();
+        $html = $response->getContent();
+        $this->assertStringContainsString('type="button" class="d-how"', $html);
+        $this->assertStringNotContainsString('class="d-how" href=', $html);
+        $this->assertSame(1, substr_count($html, 'id="how-it-works-modal"'));
+        $this->assertStringContainsString('aria-labelledby="how-it-works-title"', $html);
+        $this->assertSame(4, substr_count($html, 'class="d-how-step-number"'));
+        $this->assertStringContainsString(route('dashboard.pelanggan.section', 'pesan-servis'), $html);
+        $this->assertFileExists(public_path('js/customer-how-it-works.js'));
     }
 }
