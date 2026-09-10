@@ -159,13 +159,22 @@ $report = [
     'business_tables_unchanged' => true,
     'html_verification' => $htmlVerification,
     'latest_status_rows' => $dbEvents,
+    'greeting' => 'Halo, '.$user->display_name.'!',
 ];
 if (in_array('--http', $argv, true)) {
     // Exercise the existing demo account's normal CSRF/login flow through nginx.
     $curl = curl_init('http://web/login');
     curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEFILE => '', CURLOPT_TIMEOUT => 30]);
     try {
-        $login = curl_exec($curl);
+        foreach (['/', '/register', '/login'] as $path) {
+            curl_setopt($curl, CURLOPT_URL, 'http://web'.$path);
+            $login = curl_exec($curl);
+            $status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+            if ($status !== 200) {
+                throw new RuntimeException('Public page HTTP check failed: '.$path);
+            }
+            $report['http'][] = ['path' => $path, 'status' => $status];
+        }
         if (curl_getinfo($curl, CURLINFO_RESPONSE_CODE) !== 200 || ! preg_match('/name="_token" value="([^"]+)"/', $login, $match)) {
             throw new RuntimeException('Login page/CSRF check failed');
         }
@@ -203,6 +212,11 @@ if (in_array('--http', $argv, true)) {
                 throw new RuntimeException('Profile HTTP/DB mismatch: '.$field);
             }
         }
+        if (! str_contains($body, e('Status akun: '.ucfirst($user->status_akun)))
+            || ! str_contains($body, e(($user->profile_photo_url ? 'Foto profil ' : 'Avatar ').$user->display_name))) {
+            throw new RuntimeException('Profile account status/avatar mismatch');
+        }
+        $report['profile'] = $user->only(['id_user', 'nama_lengkap', 'username', 'no_hp', 'email', 'alamat', 'foto_profil', 'status_akun']);
         $report['http'][] = ['path' => '/dashboard/pelanggan/profil', 'status' => 200, 'profile_matches_db' => true];
         if (! preg_match('/name="_token" value="([^"]+)"/', $body, $match)) {
             throw new RuntimeException('Logout CSRF missing');

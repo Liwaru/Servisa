@@ -87,6 +87,7 @@ class CustomerDashboardData
         return [
             'code' => $order->kode_servis, 'service' => $this->serviceTitle($order),
             'vehicle' => $this->vehicleName($order), 'plate' => $order->kendaraan?->no_polisi ?? '-',
+            'vehicleType' => $order->kendaraan?->jenis_kendaraan,
             'date' => $this->date($order->tanggal_servis), 'time' => $this->time($order->tanggal_servis),
             'address' => $order->alamat_lokasi ?: ($order->jenis_servis === 'bengkel' ? 'Servisa Workshop' : 'Lokasi belum tersedia'),
             'status' => $this->statusLabel($order->status_servis), 'statusKey' => $order->status_servis,
@@ -100,6 +101,7 @@ class CustomerDashboardData
         return $user->kendaraan()->orderByDesc('created_at')->orderByDesc('id_kendaraan')->limit(2)->get()
             ->map(fn ($vehicle) => [
                 'brand' => mb_strtoupper($vehicle->merk), 'name' => trim($vehicle->merk.' '.$vehicle->model),
+                'type' => $vehicle->jenis_kendaraan,
                 'plate' => $vehicle->no_polisi,
                 'detail' => collect([$vehicle->tahun, $vehicle->warna])->filter()->implode(' · '),
             ])->all();
@@ -120,6 +122,7 @@ class CustomerDashboardData
             ->map(fn ($order) => [
                 'code' => $order->kode_servis, 'service' => $this->serviceTitle($order),
                 'vehicle' => $this->vehicleName($order), 'plate' => $order->kendaraan?->no_polisi ?? '-',
+                'vehicleType' => $order->kendaraan?->jenis_kendaraan,
                 'date' => $this->date($order->tanggal_selesai ?? $order->created_at),
                 'price' => $this->rupiah($order->total_biaya), 'status' => $this->statusLabel($order->status_servis),
                 'paymentMethod' => $order->pembayaran?->metode,

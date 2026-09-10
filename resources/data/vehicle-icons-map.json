@@ -1,0 +1,46 @@
+{
+  "types": {
+    "mobil": "car-front",
+    "motor": "bike",
+    "pickup": "truck",
+    "van": "bus-front",
+    "truck": "truck",
+    "bus": "bus"
+  },
+  "brands": {
+    "toyota": "toyota",
+    "honda": "honda",
+    "yamaha": "yamahamotorcorporation",
+    "tesla": "tesla",
+    "mitsubishi": "mitsubishi",
+    "bmw": "bmw",
+    "mercedes-benz": "mercedes",
+    "nissan": "nissan",
+    "hyundai": "hyundai",
+    "kia": "kia",
+    "suzuki": "suzuki",
+    "mazda": "mazda",
+    "ford": "ford",
+    "volkswagen": "volkswagen",
+    "audi": "audi",
+    "volvo": "volvo",
+    "chevrolet": "chevrolet",
+    "ducati": "ducati"
+  },
+  "aliases": {
+    "mercedes": "mercedes-benz",
+    "mercedes benz": "mercedes-benz",
+    "vw": "volkswagen",
+    "mitsubishi motors": "mitsubishi",
+    "harley davidson": "harley-davidson",
+    "yamaha motor": "yamaha"
+  },
+  "unsupported": [
+    "lexus",
+    "daihatsu",
+    "wuling",
+    "isuzu",
+    "kawasaki",
+    "harley-davidson"
+  ]
+}

@@ -18,6 +18,14 @@ class CustomerDashboardController extends Controller
         $viewData = $this->viewData($request, $data, $section);
         $viewData['sectionTitle'] = collect($viewData['navigation'])->firstWhere(0, $section)[2] ?? 'Pencarian';
         $viewData['query'] = mb_substr((string) $request->query('q', ''), 0, 100);
+        if ($section === 'kendaraan') {
+            $request->validate(['edit' => ['nullable', 'integer', 'min:1']]);
+            $viewData['allVehicles'] = $request->user()->kendaraan()->orderByDesc('created_at')->orderByDesc('id_kendaraan')->paginate(10);
+            $viewData['editingVehicle'] = $request->filled('edit')
+                ? $request->user()->kendaraan()->findOrFail($request->query('edit')) : null;
+
+            return view('customer.vehicles', $viewData);
+        }
         $viewData['searchResults'] = collect($viewData['services'])->filter(fn ($service) => str_contains(mb_strtolower($service['name']), mb_strtolower($viewData['query']))
         );
 

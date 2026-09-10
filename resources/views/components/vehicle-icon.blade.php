@@ -1,0 +1,2 @@
+@props(['type' => null, 'size' => 24])
+<span {{ $attributes->class(['vehicle-symbol'])->merge(['style' => '--vehicle-icon-size: '.max(12, min(96, (int) $size)).'px', 'aria-hidden' => $attributes->has('aria-label') ? 'false' : 'true', 'role' => $attributes->has('aria-label') ? 'img' : 'presentation']) }} data-vehicle-type-icon="{{ \App\Support\VehicleIcons::type($type) }}"><x-dashboard-icon :name="\App\Support\VehicleIcons::type($type)" /></span>

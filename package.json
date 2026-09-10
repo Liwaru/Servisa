@@ -3,10 +3,13 @@
     "private": true,
     "type": "module",
     "scripts": {
+        "icons:build": "node tools/build-vehicle-icons.mjs",
+        "prebuild": "npm run icons:build",
         "build": "vite build",
         "dev": "vite"
     },
     "devDependencies": {
+        "@iconify-json/simple-icons": "1.2.95",
         "@tailwindcss/vite": "^4.0.0",
         "axios": "^1.11.0",
         "concurrently": "^9.0.1",

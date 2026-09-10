@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerDashboardController;
 use App\Http\Controllers\CustomerProfileController;
+use App\Http\Controllers\CustomerVehicleController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'landing')->name('home');
@@ -21,6 +22,8 @@ Route::get('/dashboard', [CustomerDashboardController::class, 'index'])
     ->middleware(['auth', 'level:1'])->name('dashboard');
 
 Route::middleware(['auth'])->prefix('dashboard')->name('dashboard.')->group(function (): void {
+    Route::post('/pelanggan/kendaraan', [CustomerVehicleController::class, 'store'])->middleware('level:1')->name('pelanggan.vehicles.store');
+    Route::patch('/pelanggan/kendaraan/{kendaraan}', [CustomerVehicleController::class, 'update'])->whereNumber('kendaraan')->middleware('level:1')->name('pelanggan.vehicles.update');
     Route::patch('/pelanggan/profil', [CustomerProfileController::class, 'update'])->middleware('level:1')->name('pelanggan.profile.update');
     Route::get('/pelanggan/profil/foto', [CustomerProfileController::class, 'photo'])->middleware('level:1')->name('pelanggan.profile.photo');
     Route::get('/pelanggan', [CustomerDashboardController::class, 'index'])->middleware('level:1')->name('pelanggan');
