@@ -197,7 +197,7 @@ class CustomerDashboardData
         return $date ? $date->copy()->timezone('Asia/Jakarta')->format('H:i').' WIB' : 'Jam belum tersedia';
     }
 
-    private function serviceIcon(string $name): string
+    public function serviceIcon(string $name): string
     {
         $name = mb_strtolower($name);
 

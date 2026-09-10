@@ -26,4 +26,13 @@
     @endif
     <a class="d-button" href="{{ route('dashboard') }}">Kembali ke Beranda</a>
 </section>
+@if($activePage === 'profil')
+<link rel="stylesheet" href="{{ asset('css/location-map.css') }}">
+<section class="d-panel location-profile"><h2><x-dashboard-icon name="map-pin" />Lokasi Utama</h2>
+@if(session('success'))<p role="status">{{ session('success') }}</p>@endif
+<form method="POST" action="{{ route('dashboard.pelanggan.location.update') }}">@csrf @method('PATCH')
+@include('customer.partials.location-picker', ['locationContext' => 'profile'])
+</form></section>
+@vite('resources/js/location-map.js')
+@endif
 @endsection

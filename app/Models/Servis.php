@@ -21,6 +21,9 @@ class Servis extends Model
             'tanggal_selesai' => 'datetime',
             'total_biaya' => 'decimal:2',
             'biaya_panggilan' => 'decimal:2',
+            'latitude' => 'decimal:7',
+            'longitude' => 'decimal:7',
+            'jarak_km' => 'decimal:2',
         ];
     }
 

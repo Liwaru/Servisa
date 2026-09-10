@@ -27,11 +27,11 @@
         ['A', 'Andi', 'Mitsubishi Xpander', 'Harga sesuai estimasi dan pengerjaannya rapi.'],
     ];
     $faqs = [
-        ['Apakah Servisa melayani panggilan ke rumah?', 'Ya, Anda dapat mengajukan servis panggilan ke rumah atau lokasi yang Anda tentukan. Ketersediaan mekanik dan kesesuaian lokasi akan dikonfirmasi saat pemesanan.'],
+        ['Apakah tersedia Panggilan Mekanik?', 'Ya, Panggilan Mekanik tersedia untuk lokasi kendaraan dalam area layanan Servisa. Ketersediaan mekanik akan dikonfirmasi oleh admin.'],
         ['Apakah harga sudah termasuk jasa?', 'Harga yang ditampilkan merupakan estimasi awal. Rincian jasa dan sparepart bergantung pada layanan serta kondisi kendaraan dan perlu dikonfirmasi sebelum pengerjaan.'],
         ['Apakah saya bisa memilih jadwal servis?', 'Anda dapat mengajukan jadwal servis yang diinginkan. Jadwal akhir menyesuaikan ketersediaan mekanik dan akan dikonfirmasi.'],
         ['Apakah ada garansi pengerjaan?', 'Ketentuan garansi mengikuti jenis pekerjaan dan sparepart yang digunakan. Konfirmasikan cakupan serta masa garansi sebelum menyetujui pengerjaan.'],
-        ['Wilayah mana saja yang dilayani?', 'Servisa berlokasi di Batam, Indonesia. Cakupan lokasi servis panggilan perlu dikonfirmasi pada saat pemesanan.'],
+        ['Wilayah mana saja yang dilayani?', 'Servisa berlokasi di Batam, Indonesia. Area layanan Panggilan Mekanik diperiksa berdasarkan pin lokasi saat pemesanan.'],
     ];
 @endphp
 <!DOCTYPE html>

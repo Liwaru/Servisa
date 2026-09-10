@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\CallLocationService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +14,21 @@ use Throwable;
 
 class CustomerProfileController extends Controller
 {
+    public function updateLocation(Request $request, CallLocationService $locations): JsonResponse|RedirectResponse
+    {
+        $data = $request->validate([
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'alamat' => ['required', 'string', 'max:1000'],
+            'detail_alamat' => ['nullable', 'string', 'max:500'],
+        ]);
+        $locations->quote((float) $data['latitude'], (float) $data['longitude']);
+        $request->user()->update($data);
+
+        return $request->expectsJson() ? response()->json(['message' => 'Lokasi utama berhasil disimpan.'])
+            : redirect()->route('dashboard.pelanggan.section', 'profil')->with('success', 'Lokasi utama berhasil disimpan.');
+    }
+
     public function update(Request $request): RedirectResponse
     {
         $user = $request->user();

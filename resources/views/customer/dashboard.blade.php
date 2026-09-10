@@ -1,7 +1,7 @@
 @extends('layouts.customer')
 @section('content')
 <section class="d-hero" aria-labelledby="welcome-title">
-    <div class="d-hero-copy"><h1 id="welcome-title">Halo, {{ $displayName }}! <span>👋</span></h1><p>Kendaraan yang terawat, perjalanan lebih bermakna.<br>Servisa selalu siap membantu kamu.</p>
+    <div class="d-hero-copy"><h1 id="welcome-title">Halo, {{ $displayName }}!</h1><p>Kendaraan yang terawat, perjalanan lebih bermakna.<br>Servisa selalu siap membantu kamu.</p>
         <div class="d-hero-actions"><a class="d-button" href="{{ route('dashboard.pelanggan.section', 'pesan-servis') }}"><x-dashboard-icon name="plus" />Pesan Servis Sekarang</a><button type="button" class="d-how" data-how-it-works-open aria-haspopup="dialog" aria-controls="how-it-works-modal"><span class="d-play"><x-dashboard-icon name="play" /></span><span>Lihat Cara Kerja<br>Servisa</span></button></div>
     </div>
     <p class="d-quote">“Perawatan hari ini,<br>perjalanan lebih baik esok.”</p>

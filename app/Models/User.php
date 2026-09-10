@@ -58,6 +58,9 @@ class User extends Authenticatable
         'email',
         'alamat',
         'foto_profil',
+        'latitude',
+        'longitude',
+        'detail_alamat',
     ];
 
     /**
@@ -80,6 +83,8 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
             'level' => 'integer',
+            'latitude' => 'decimal:7',
+            'longitude' => 'decimal:7',
         ];
     }
 }
