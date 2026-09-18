@@ -14,6 +14,8 @@ class EnsureUserHasLevel
             return redirect()->route('login');
         }
 
+        abort_unless($request->user()->status_akun === 'aktif', 403, 'Akun Anda tidak aktif. Silakan hubungi admin Servisa.');
+
         if ((int) $request->user()->level !== $level) {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }

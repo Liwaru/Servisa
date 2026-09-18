@@ -16,7 +16,19 @@ class Pembayaran extends Model
         return [
             'tanggal_bayar' => 'datetime',
             'jumlah' => 'decimal:2',
+            'is_simulation' => 'boolean',
+            'verified_at' => 'datetime',
         ];
+    }
+
+    public function attempts()
+    {
+        return $this->hasMany(MidtransPaymentAttempt::class, 'id_pembayaran', 'id_pembayaran')->orderByDesc('id');
+    }
+
+    public function invoiceAvailable(): bool
+    {
+        return $this->status === 'berhasil' && (! $this->midtrans_order_id || $this->verified_at !== null);
     }
 
     public function servis(): BelongsTo

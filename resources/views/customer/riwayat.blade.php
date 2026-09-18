@@ -1,0 +1,7 @@
+@extends('layouts.customer')
+@section('title', 'Riwayat Servis')
+@section('content')
+<div class="account-page"><header class="account-heading"><h1>Riwayat Servis</h1><p>Lihat kembali servis kendaraan yang telah selesai.</p></header>
+<form method="GET" class="d-panel account-filters"><label>Status<select name="status"><option value="selesai" @selected($historyStatus === 'selesai')>Selesai</option><option value="dibatalkan" @selected($historyStatus === 'dibatalkan')>Dibatalkan</option></select></label><label>Periode<select name="periode">@foreach(['semua'=>'Semua', 'bulan'=>'Bulan Ini', 'tiga-bulan'=>'3 Bulan Terakhir', 'tahun'=>'Tahun Ini'] as $key=>$label)<option value="{{ $key }}" @selected($period === $key)>{{ $label }}</option>@endforeach</select></label><label>Cari riwayat<input type="search" name="q" maxlength="100" value="{{ $query }}" placeholder="Kode servis, merk/model, no polisi"></label><button class="d-button" type="submit">Terapkan</button></form>
+<div class="account-grid">@forelse($history as $order)@include('customer.partials.account-order')@empty<div class="d-panel account-card"><h2>{{ $query || $period !== 'semua' || $historyStatus !== 'selesai' ? 'Tidak Ada Riwayat yang Cocok' : 'Belum Ada Riwayat Servis' }}</h2><p>Servis yang sudah selesai akan tampil di sini.</p><a class="d-button" href="{{ route('dashboard.pelanggan.section', 'pesan-servis') }}">Pesan Servis</a></div>@endforelse</div>{{ $history->links() }}</div>
+@endsection

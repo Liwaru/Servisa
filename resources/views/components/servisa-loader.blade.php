@@ -46,6 +46,7 @@
                 };
                 document.addEventListener('keydown', blockKeys, true);
                 overlay.hidden = false;
+                window.servisaLoaderShownAt = performance.now();
                 overlay.setAttribute('aria-hidden', 'false');
                 window.servisaPreloadSafety = setTimeout(() => {
                     document.body.classList.remove('page-loading');
@@ -53,7 +54,7 @@
                     document.body.classList.remove('servisa-loader-active');
                     overlay.hidden = true;
                     overlay.setAttribute('aria-hidden', 'true');
-                    if (window.hideServisaLoader) window.hideServisaLoader();
+                    if (window.hideServisaLoader) window.hideServisaLoader(true);
                 }, 8000);
             })();
         </script>

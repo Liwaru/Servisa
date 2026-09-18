@@ -15,6 +15,7 @@ class DetailServis extends Model
     {
         return [
             'jumlah' => 'integer',
+            'stok_dikurangi' => 'integer',
             'harga_satuan' => 'decimal:2',
             'subtotal' => 'decimal:2',
         ];

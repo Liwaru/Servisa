@@ -23,6 +23,12 @@ class CustomerDashboardController extends Controller
         $viewData['sectionTitle'] = collect($viewData['navigation'])->firstWhere(0, $section)[2] ?? 'Pencarian';
         $request->validate(['q' => ['nullable', 'string', 'max:100']]);
         $viewData['query'] = (string) $request->query('q', '');
+        if (in_array($section, ['pembayaran', 'riwayat', 'notifikasi'])) {
+            return app(CustomerAccountController::class)->listing($request, $viewData, $section);
+        }
+        if ($section === 'profil') {
+            return view('customer.profile', $viewData);
+        }
         if ($section === 'pesan-servis') {
             $viewData['bookingVehicles'] = $request->user()->kendaraan()->orderByDesc('id_kendaraan')->get();
             $viewData['bookingServices'] = Layanan::where('status', 'aktif')->orderBy('nama_layanan')->get();
@@ -44,8 +50,8 @@ class CustomerDashboardController extends Controller
 
             return view('customer.vehicles', $viewData);
         }
-        $viewData['searchResults'] = collect($viewData['services'])->filter(fn ($service) => str_contains(mb_strtolower($service['name']), mb_strtolower($viewData['query']))
-        );
+        $viewData['searchResults'] = Layanan::where('status', 'aktif')->where('nama_layanan', 'like', '%'.$viewData['query'].'%')->orderBy('nama_layanan')->get()->map(fn ($service) => ['slug' => $service->id_layanan, 'name' => $service->nama_layanan, 'icon' => $data->serviceIcon($service->nama_layanan)]);
+        $viewData['searchOrders'] = app(CustomerOrderService::class)->listing($request->user(), 'semua', $viewData['query']);
 
         return view('customer.section', $viewData);
     }
@@ -64,7 +70,7 @@ class CustomerDashboardController extends Controller
         return redirect()->route('dashboard.pelanggan.orders.show', $servis)->with('success', 'Pesanan berhasil dibatalkan.');
     }
 
-    private function viewData(Request $request, CustomerDashboardData $data, string $active): array
+    public function viewData(Request $request, CustomerDashboardData $data, string $active): array
     {
         $user = $request->user();
         $displayName = $user->display_name;

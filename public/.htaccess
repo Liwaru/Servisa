@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # Deny direct access to legacy profile files even when storage:link is enabled.
+    RewriteRule ^storage/profile-photos(?:/|$) - [F,L,NC]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

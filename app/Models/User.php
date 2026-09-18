@@ -24,13 +24,23 @@ class User extends Authenticatable
 
     public function getProfilePhotoUrlAttribute(): ?string
     {
+        return $this->profilePhotoDisk() ? route('dashboard.pelanggan.profile.photo') : null;
+    }
+
+    public function profilePhotoDisk(): ?string
+    {
         $path = $this->foto_profil;
-        if (! $path || ! preg_match('#^profile-photos/'.$this->id_user.'/[a-zA-Z0-9]+\.(jpg|jpeg|png|webp)$#', $path)
-            || ! Storage::disk('public')->exists($path)) {
+        if (! $path || ! preg_match('#^profile-photos/'.$this->id_user.'/[a-zA-Z0-9]+\.(jpg|jpeg|png|webp)$#', $path)) {
             return null;
         }
+        // Preserve legacy paths without moving baseline files. Web-server rules deny their public URL.
+        foreach (['local', 'public'] as $disk) {
+            if (Storage::disk($disk)->exists($path)) {
+                return $disk;
+            }
+        }
 
-        return route('dashboard.pelanggan.profile.photo');
+        return null;
     }
 
     public function kendaraan(): HasMany
@@ -41,6 +51,11 @@ class User extends Authenticatable
     public function servis(): HasMany
     {
         return $this->hasMany(Servis::class, 'id_pelanggan', 'id_user');
+    }
+
+    public function penugasanMekanik(): HasMany
+    {
+        return $this->hasMany(PenugasanMekanik::class, 'id_mekanik', 'id_user');
     }
 
     /**

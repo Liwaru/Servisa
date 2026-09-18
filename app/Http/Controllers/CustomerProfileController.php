@@ -42,27 +42,29 @@ class CustomerProfileController extends Controller
         unset($data['foto_profil']);
         $newPath = null;
         $oldPath = null;
+        $oldDisk = null;
         try {
             if ($request->hasFile('foto_profil')) {
-                $newPath = $request->file('foto_profil')->store('profile-photos/'.$user->id_user, 'public');
+                $newPath = $request->file('foto_profil')->store('profile-photos/'.$user->id_user, 'local');
                 abort_unless($newPath, 500, 'Foto profil gagal disimpan.');
                 $data['foto_profil'] = $newPath;
             }
-            DB::transaction(function () use ($user, $data, &$oldPath): void {
+            DB::transaction(function () use ($user, $data, &$oldPath, &$oldDisk): void {
                 $current = $user->newQuery()->whereKey($user->id_user)->lockForUpdate()->firstOrFail();
                 $oldPath = $current->foto_profil;
+                $oldDisk = $current->profilePhotoDisk();
                 // Only validated profile fields; supplied IDs, roles and passwords are ignored.
                 $current->update($data);
             });
         } catch (Throwable $error) {
             if ($newPath) {
-                Storage::disk('public')->delete($newPath);
+                Storage::disk('local')->delete($newPath);
             }
             throw $error;
         }
-        if ($newPath && $oldPath && $this->ownedPhoto($oldPath, $user->id_user)
+        if ($newPath && $oldPath && $oldDisk && $this->ownedPhoto($oldPath, $user->id_user)
             && ! $user->newQuery()->where('foto_profil', $oldPath)->exists()) {
-            Storage::disk('public')->delete($oldPath);
+            Storage::disk($oldDisk)->delete($oldPath);
         }
 
         return redirect()->route('dashboard.pelanggan.section', 'profil')->with('success', 'Profil berhasil diperbarui.');
@@ -72,9 +74,10 @@ class CustomerProfileController extends Controller
     {
         $user = $request->user();
         $path = $user->foto_profil;
-        abort_unless($path && $this->ownedPhoto($path, $user->id_user) && Storage::disk('public')->exists($path), 404);
+        $disk = $user->profilePhotoDisk();
+        abort_unless($disk, 404);
 
-        return Storage::disk('public')->response($path, null, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+        return Storage::disk($disk)->response($path, null, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }
 
     private function ownedPhoto(string $path, int $id): bool

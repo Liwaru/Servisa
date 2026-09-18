@@ -94,18 +94,38 @@ class CustomerProfileTest extends TestCase
     public function test_photo_is_stored_as_path_replaced_safely_and_served_only_to_owner(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
         $user = User::factory()->create(['level' => 1]);
         $this->actingAs($user)->patch('/dashboard/pelanggan/profil', $this->fields($user) + ['foto_profil' => $this->photo()])->assertSessionHasNoErrors();
         $oldPath = $user->fresh()->foto_profil;
         $this->assertStringStartsWith('profile-photos/'.$user->id_user.'/', $oldPath);
-        Storage::disk('public')->assertExists($oldPath);
+        Storage::disk('local')->assertExists($oldPath);
+        Storage::disk('public')->assertMissing($oldPath);
         $this->actingAs($user->fresh())->get('/dashboard/pelanggan/profil/foto')->assertOk();
         $this->get('/dashboard/pelanggan/profil')->assertSee('Foto profil Nama Profil Uji');
         $this->patch('/dashboard/pelanggan/profil', $this->fields($user) + ['foto_profil' => $this->photo()])->assertSessionHasNoErrors();
-        Storage::disk('public')->assertMissing($oldPath);
-        Storage::disk('public')->assertExists($user->fresh()->foto_profil);
+        Storage::disk('local')->assertMissing($oldPath);
+        Storage::disk('local')->assertExists($user->fresh()->foto_profil);
+        Storage::disk('public')->assertMissing($user->fresh()->foto_profil);
         $other = User::factory()->create(['level' => 1]);
         $this->actingAs($other)->get('/dashboard/pelanggan/profil/foto?id_user='.$user->id_user)->assertNotFound();
+    }
+
+    public function test_legacy_photo_remains_readable_and_replacement_moves_to_private_storage(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+        $user = User::factory()->create(['level' => 1]);
+        $path = 'profile-photos/'.$user->id_user.'/legacy.png';
+        $photo = $this->photo();
+        Storage::disk('public')->put($path, file_get_contents($photo->getPathname()));
+        $user->update(['foto_profil' => $path]);
+        $this->actingAs($user)->get('/dashboard/pelanggan/profil/foto')->assertOk();
+        $this->patch('/dashboard/pelanggan/profil', $this->fields($user) + ['foto_profil' => $this->photo()])->assertSessionHasNoErrors();
+        Storage::disk('public')->assertMissing($path);
+        Storage::disk('local')->assertExists($user->fresh()->foto_profil);
+        Storage::disk('public')->assertMissing($user->fresh()->foto_profil);
+        $this->actingAs($user->fresh())->get('/dashboard/pelanggan/profil/foto')->assertOk();
     }
 
     public function test_profile_seed_is_repeatable_and_keeps_existing_values_and_credentials(): void

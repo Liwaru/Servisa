@@ -1,0 +1,11 @@
+# Temporary comparison server: internal container port, not published to host.
+# Copy to /etc/nginx/conf.d/servisa-audit.conf only during a filesystem audit.
+server {
+    listen 81;
+    root /var/www/html/public;
+    location / {
+        include fastcgi_params;
+        fastcgi_pass app:9001;
+        fastcgi_param SCRIPT_FILENAME /tmp/servisa-performance/public/index.php;
+    }
+}

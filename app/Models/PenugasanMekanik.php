@@ -2,11 +2,17 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PenugasanMekanik extends Model
 {
+    public function scopeActive(Builder $query): void
+    {
+        $query->where('status', '!=', 'selesai')->whereHas('servis', fn ($servis) => $servis->active());
+    }
+
     protected $table = 'penugasan_mekanik';
 
     protected $primaryKey = 'id_penugasan';

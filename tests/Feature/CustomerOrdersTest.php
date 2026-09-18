@@ -134,10 +134,10 @@ class CustomerOrdersTest extends TestCase
         $admin = User::factory()->create(['level' => 3]);
         DB::table('penugasan_mekanik')->insert(['id_servis' => $order->id_servis, 'id_mekanik' => $mechanic->id_user, 'id_admin' => $admin->id_user, 'tanggal_ditugaskan' => now(), 'status' => 'diterima']);
         DB::table('pembayaran')->insert(['id_servis' => $order->id_servis, 'metode' => 'qris', 'payment_channel' => 'qris', 'jumlah' => 500000, 'status' => 'menunggu']);
-        $this->actingAs($this->customer)->get($this->detailUrl($order))->assertOk()->assertSee('Mekanik Nyata')->assertSee('QRIS')->assertSee('Menunggu Pembayaran')->assertSee('Pembayaran Belum Tersedia')->assertDontSee('data-cancel-open');
+        $this->actingAs($this->customer)->get($this->detailUrl($order))->assertOk()->assertSee('Mekanik Nyata')->assertSee('QRIS')->assertSee('Menunggu Pembayaran')->assertSee('Bayar Sekarang')->assertDontSee('data-cancel-open');
         $mechanic->forceFill(['nama_lengkap' => null])->save();
         $order->forceFill(['status_pembayaran' => 'sudah_dibayar'])->save();
-        $this->get($this->detailUrl($order))->assertSee($mechanic->username)->assertDontSee('Pembayaran Belum Tersedia');
+        $this->get($this->detailUrl($order))->assertSee($mechanic->username)->assertDontSee('Bayar Sekarang');
     }
 
     public function test_detail_and_cancel_reject_foreign_orders_and_non_customers(): void

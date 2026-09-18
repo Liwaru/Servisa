@@ -1,0 +1,1 @@
+<div class="location-readonly profile-mini-map" data-location-readonly data-latitude="{{ $mapLatitude }}" data-longitude="{{ $mapLongitude }}" data-tile-url="{{ config('servisa.map_tile_url') }}"><div class="location-map" data-map role="region" aria-label="Peta lokasi utama tersimpan"></div><p data-map-message role="status"></p></div>

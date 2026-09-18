@@ -1,5 +1,7 @@
 @php
-    $locationValue = fn ($key, $default = '') => is_scalar(old($key, $default)) ? old($key, $default) : '';
+    $compactProfile = $locationContext === 'profile' && ($compactProfile ?? false);
+    $profileInput = $compactProfile && (old('_profile_form') === 'profile' || $errors->hasAny(['nama_lengkap', 'no_hp', 'email', 'foto_profil']));
+    $locationValue = fn ($key, $default = '') => $profileInput ? $default : (is_scalar(old($key, $default)) ? old($key, $default) : '');
     $mainLocation = auth()->user()->only(['latitude', 'longitude', 'alamat', 'detail_alamat']);
     $hasMainLocation = $mainLocation['latitude'] !== null && $mainLocation['longitude'] !== null && filled($mainLocation['alamat']);
     $addressName = $locationContext === 'booking' ? 'alamat_lokasi' : 'alamat';
@@ -13,10 +15,10 @@
             <div data-primary-prompt><h3>Lengkapi Lokasi Utama</h3><p>Atur lokasi utama atau pilih lokasi khusus untuk pesanan ini.</p><div class="location-actions"><button type="button" data-set-primary>Atur Lokasi Sekarang</button><button type="button" data-custom-location>Pilih Lokasi Khusus untuk Pesanan Ini</button></div></div>
         @endif
     @else
-        @unless($hasMainLocation)<p>Lokasi utama belum diatur.</p><p>Atur lokasi untuk menggunakan fitur Panggilan Mekanik.</p>@endunless
+        @unless($hasMainLocation || $compactProfile)<p>Lokasi utama belum diatur.</p><p>Atur lokasi untuk menggunakan fitur Panggilan Mekanik.</p>@endunless
         <button type="button" data-set-primary>{{ $hasMainLocation ? 'Ubah Lokasi' : 'Atur Lokasi' }}</button>
     @endif
-    <div data-location-editor @if(!$hasMainLocation && !old('latitude')) hidden @endif>
+    <div data-location-editor @if($compactProfile ? !(!$profileInput && $errors->hasAny(['latitude', 'longitude', 'alamat', 'detail_alamat'])) : (!$hasMainLocation && !old('latitude'))) hidden @endif>
         <p>Pilih pin lokasi kendaraan pada peta. Area layanan: radius {{ config('servisa.service_area.max_distance_km') }} km dari Servisa di Batam Centre.</p>
         <div class="location-map" data-map role="region" aria-label="Peta lokasi kendaraan"></div>
         <p data-map-message role="status"></p>
@@ -31,5 +33,7 @@
         <p data-save-status role="status"></p>
         <small>Pin yang dipilih dikirim ke Nominatim untuk mencari alamat. Detail alamat dan data akun tidak dikirim. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · Geocoding oleh <a href="https://nominatim.org/" target="_blank" rel="noopener">Nominatim</a>.</small>
     </div>
+    @unless($profileInput)
     @foreach(['latitude', 'longitude', $addressName, 'detail_alamat'] as $locationField)@error($locationField)<p class="location-error" role="alert">{{ $message }}</p>@enderror @endforeach
+    @endunless
 </div>

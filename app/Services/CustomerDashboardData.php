@@ -45,6 +45,8 @@ class CustomerDashboardData
             'services' => $this->getPopularServices(),
             'serviceHistory' => $this->getRecentHistory($user),
             'notifications' => $this->getNotifications($user),
+            'unreadCount' => app(CustomerNotificationService::class)->unreadCount($user),
+            'bellNotifications' => app(CustomerNotificationService::class)->latest($user),
         ];
     }
 
@@ -92,7 +94,7 @@ class CustomerDashboardData
             'address' => $order->alamat_lokasi ?: ($order->jenis_servis === 'bengkel' ? 'Servisa Workshop' : 'Lokasi belum tersedia'),
             'status' => $this->statusLabel($order->status_servis), 'statusKey' => $order->status_servis,
             'currentStep' => $current, 'stepStates' => $states,
-            'mechanic' => $assignment?->mekanik?->username,
+            'mechanic' => $assignment?->mekanik?->display_name,
         ];
     }
 
@@ -131,35 +133,12 @@ class CustomerDashboardData
 
     public function getNotifications(User $user): array
     {
-        // The latest three from each source suffice to select the latest three overall.
-        $events = RiwayatStatus::whereHas('servis', fn ($q) => $q->where('id_pelanggan', $user->id_user))
-            ->orderByDesc('waktu')->orderByDesc('id_riwayat')->limit(3)->get()->map(fn ($event) => [
-                'icon' => in_array($event->status, ['selesai', 'selesai_servis']) ? 'circle-check' : 'wrench',
-                'title' => match ($event->status) {
-                    'menuju_lokasi' => 'Mekanik sedang dalam perjalanan',
-                    'tiba_di_lokasi' => 'Mekanik telah tiba di lokasi',
-                    'dalam_perbaikan' => 'Servis kendaraan sedang berlangsung',
-                    'selesai_servis' => 'Servis kendaraan telah selesai',
-                    'selesai' => 'Pesanan servis selesai', 'dibatalkan' => 'Pesanan servis dibatalkan',
-                    default => $this->statusLabel($event->status),
-                },
-                'description' => $event->catatan ?: $this->statusLabel($event->status),
-                'timestamp' => $event->waktu, 'success' => in_array($event->status, ['selesai', 'selesai_servis']),
-            ]);
-        $payments = Pembayaran::whereHas('servis', fn ($q) => $q->where('id_pelanggan', $user->id_user))
-            ->where('status', 'berhasil')->whereNotNull('tanggal_bayar')->orderByDesc('tanggal_bayar')->orderByDesc('id_pembayaran')->limit(3)->get()
-            ->map(fn ($payment) => [
-                'icon' => 'badge-check', 'title' => 'Pembayaran berhasil',
-                'description' => $this->rupiah($payment->jumlah).' · '.strtoupper($payment->payment_channel ?: $payment->metode),
-                'timestamp' => $payment->tanggal_bayar, 'success' => true,
-            ]);
-
-        return $events->concat($payments)->sortByDesc('timestamp')->take(3)->map(function ($event) {
-            $event['time'] = $event['timestamp']?->copy()->locale('id')->diffForHumans() ?? 'Waktu belum tersedia';
-            unset($event['timestamp']);
-
-            return $event;
-        })->values()->all();
+        return app(CustomerNotificationService::class)->latest($user, 3)->map(fn ($notification) => [
+            'id' => $notification->id_notifikasi, 'icon' => $notification->icon,
+            'title' => $notification->judul, 'description' => $notification->pesan,
+            'time' => $notification->created_at->locale('id')->diffForHumans(),
+            'success' => in_array($notification->tipe, ['pembayaran', 'selesai', 'selesai_servis']),
+        ])->all();
     }
 
     public function serviceTitle(Servis $order): string

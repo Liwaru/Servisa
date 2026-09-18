@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'mechanic_active_job_limit' => 3,
     'booking_timezone' => 'Asia/Jakarta',
     // Development location in Batam Centre, not a verified physical workshop.
     'workshop' => ['latitude' => (float) env('SERVISA_WORKSHOP_LATITUDE', 1.1300), 'longitude' => (float) env('SERVISA_WORKSHOP_LONGITUDE', 104.0550)],

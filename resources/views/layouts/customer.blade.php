@@ -11,6 +11,7 @@
     <title>@yield('title', 'Dashboard Pelanggan') | Servisa</title>
     <link rel="stylesheet" href="{{ asset('css/customer-dashboard.css') }}?v={{ filemtime(public_path('css/customer-dashboard.css')) }}">
     <script defer src="{{ asset('js/customer-dashboard.js') }}?v={{ filemtime(public_path('js/customer-dashboard.js')) }}"></script>
+<link rel="stylesheet" href="{{ asset('css/customer-account.css') }}?v={{ filemtime(public_path('css/customer-account.css')) }}">
 </head>
 <body class="customer-dashboard">
 <x-servisa-loader overlay preload text="Memuat Servisa..." />
@@ -24,7 +25,7 @@
             @foreach ($navigation as [$key, $icon, $label])
                 <a class="d-nav-item {{ $activePage === $key ? 'is-active' : '' }}" href="{{ $key === 'beranda' ? route('dashboard') : route('dashboard.pelanggan.section', $key) }}" @if($activePage === $key) aria-current="page" @endif>
                     <x-dashboard-icon :name="$icon" /><span>{{ $label }}</span>
-                    @if ($key === 'notifikasi' && count($notifications) > 0)<span class="d-count" aria-label="{{ count($notifications) }} notifikasi terbaru ditampilkan" title="Jumlah notifikasi terbaru yang ditampilkan, bukan jumlah belum dibaca">{{ count($notifications) }}</span>@endif
+                    @if ($key === 'notifikasi' && $unreadCount > 0)<span class="d-count" aria-label="{{ $unreadCount }} notifikasi belum dibaca">{{ $unreadCount }}</span>@endif
                 </a>
             @endforeach
         </nav>
@@ -40,7 +41,7 @@
                 <button type="submit" aria-label="Cari"><x-dashboard-icon name="search" /></button><input type="search" name="q" maxlength="100" aria-label="Cari layanan, status pesanan, atau bantuan" placeholder="Cari layanan, status pesanan, atau bantuan..." value="{{ $query ?? '' }}">
             </form>
             <div class="d-account-actions">
-                <a class="d-bell d-icon-button" href="{{ route('dashboard.pelanggan.section', 'notifikasi') }}" aria-label="Notifikasi: {{ count($notifications) }} pemberitahuan terbaru"><x-dashboard-icon name="bell" />@if(count($notifications))<i></i>@endif</a>
+                <details class="account-bell"><summary class="d-bell d-icon-button" aria-label="Notifikasi: {{ $unreadCount }} belum dibaca"><x-dashboard-icon name="bell" />@if($unreadCount)<span class="account-bell-count">{{ $unreadCount }}</span>@endif</summary><div class="account-bell-menu">@forelse($bellNotifications as $item)@include('customer.partials.notification')@empty<p class="account-card">Belum Ada Notifikasi</p>@endforelse<a href="{{ route('dashboard.pelanggan.section', 'notifikasi') }}">Lihat Semua Notifikasi</a></div></details>
                 <details class="d-profile">
                     <summary><span class="d-avatar">{{ $initials }}</span><span class="d-profile-name"><strong>{{ $displayName }}</strong><small>Pelanggan</small></span><x-dashboard-icon name="chevron-down" /></summary>
                     <div class="d-profile-menu"><a href="{{ route('dashboard.pelanggan.section', 'profil') }}"><x-dashboard-icon name="user" />Profil saya</a><form method="POST" action="{{ route('logout') }}" data-servisa-loader-text="Keluar dari akun...">@csrf<button type="submit"><x-dashboard-icon name="log-out" />Keluar</button></form></div>

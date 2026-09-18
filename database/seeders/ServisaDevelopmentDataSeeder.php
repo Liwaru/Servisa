@@ -122,7 +122,7 @@ class ServisaDevelopmentDataSeeder extends Seeder
                 if ($payment) {
                     DB::table('pembayaran')->insert([
                         'id_servis' => $id, 'metode' => $payment[0], 'payment_channel' => $payment[1],
-                        'jumlah' => $total, 'status' => $payment[2],
+                        'jumlah' => $total, 'status' => $payment[2], 'is_simulation' => true,
                         'id_penerima' => $payment[2] === 'berhasil' ? $admin : null,
                         'tanggal_bayar' => $payment[2] === 'berhasil' ? $end : null,
                         'created_at' => $end, 'updated_at' => $end,

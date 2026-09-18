@@ -1,0 +1,1181 @@
+﻿{
+    "route_count": 50,
+    "route_duplicate_names": [],
+    "routes": [
+        {
+            "group": "internal",
+            "method": "GET|HEAD",
+            "uri": "up",
+            "name": null,
+            "middleware": []
+        },
+        {
+            "group": "notification",
+            "method": "POST",
+            "uri": "payments/midtrans/notification",
+            "name": "payments.midtrans.notification",
+            "middleware": [
+                "web"
+            ]
+        },
+        {
+            "group": "public",
+            "method": "GET|HEAD",
+            "uri": "/",
+            "name": "home",
+            "middleware": [
+                "web"
+            ]
+        },
+        {
+            "group": "public",
+            "method": "GET|HEAD",
+            "uri": "login",
+            "name": "login",
+            "middleware": [
+                "web",
+                "guest"
+            ]
+        },
+        {
+            "group": "public",
+            "method": "POST",
+            "uri": "login",
+            "name": "login.attempt",
+            "middleware": [
+                "web",
+                "guest",
+                "throttle:6,1"
+            ]
+        },
+        {
+            "group": "public",
+            "method": "GET|HEAD",
+            "uri": "register",
+            "name": "register",
+            "middleware": [
+                "web",
+                "guest"
+            ]
+        },
+        {
+            "group": "public",
+            "method": "POST",
+            "uri": "register",
+            "name": "register.store",
+            "middleware": [
+                "web",
+                "guest",
+                "throttle:6,1"
+            ]
+        },
+        {
+            "group": "public",
+            "method": "GET|HEAD",
+            "uri": "lupa-password",
+            "name": "password.request",
+            "middleware": [
+                "web",
+                "guest"
+            ]
+        },
+        {
+            "group": "public",
+            "method": "POST",
+            "uri": "logout",
+            "name": "logout",
+            "middleware": [
+                "web",
+                "auth"
+            ]
+        },
+        {
+            "group": "customer",
+            "method": "GET|HEAD",
+            "uri": "dashboard",
+            "name": "dashboard",
+            "middleware": [
+                "web",
+                "auth",
+                "level:1"
+            ]
+        },
+        {
+            "group": "payment",
+            "method": "POST",
+            "uri": "dashboard/pelanggan/pembayaran/{servis}/snap",
+            "name": "dashboard.pelanggan.payments.snap",
+            "middleware": [
+                "web",
+                "auth",
+                "level:1",
+                "throttle:15,1"
+            ]
+        },
+        {
+            "group": "payment",
+            "method": "POST",
+            "uri": "dashboard/pelanggan/pembayaran/{servis}/refresh",
+            "name": "dashboard.pelanggan.payments.refresh",
+            "middleware": [
+                "web",
+                "auth",
+                "level:1",
+                "throttle:15,1"
+            ]
+        },
+        {
+            "group": "payment",
+            "method": "GET|HEAD",
+            "uri": "dashboard/pelanggan/pembayaran/{servis}",
+            "name": "dashboard.pelanggan.payments.show",
+            "middleware": [
+                "web",
+                "auth",
+                "level:1"
+            ]
+        },
+        {
+            "group": "payment",
+            "method": "POST",
+            "uri": "dashboard/pelanggan/pembayaran/{servis}",
+            "name": "dashboard.pelanggan.payments.pay",
+            "middleware": [
+                "web",
+                "auth",
+                "level:1"
+            ]
+        },
+        {
+            "group": "payment",
+            "method": "GET|HEAD",
+            "uri": "dashboard/pelanggan/pembayaran/{servis}/invoice",
+            "name": "dashboard.pelanggan.payments.invoice",
+            "middleware": [
+                "web",
+                "auth",
+                "level:1"
+            ]
+        },
+        {
+            "group": "notification",
+            "method": "POST",
+            "uri": "dashboard/pelanggan/notifikasi/read-all",
+            "name": "dashboard.pelanggan.notifications.readAll",
+            "middleware": [
+                "web",
+                "auth",
+                "level:1"
+            ]
+        },
+        {
+            "group": "notification",
+            "method": "POST",
+            "uri": "dashboard/pelanggan/notifikasi/{notifikasi}/open",
+            "name": "dashboard.pelanggan.notifications.open",
+            "middleware": [
+                "web",
+                "auth",
+                "level:1"
+            ]
+        },
+        {
+            "group": "customer",
+            "method": "POST",
+            "uri": "dashboard/pelanggan/lokasi/preview",
+            "name": "dashboard.pelanggan.location.preview",
+            "middleware": [
+                "web",
+                "auth",
+                "level:1",
+                "throttle:30,1"
+            ]
+        },
+        {
+            "group": "customer",
+            "method": "PATCH",
+            "uri": "dashboard/pelanggan/profil/lokasi",
+            "name": "dashboard.pelanggan.location.update",
+            "middleware": [
+                "web",
+                "auth",
+                "level:1",
+                "throttle:20,1"
+            ]
+        },
+        {
+            "group": "customer",
+            "method": "GET|HEAD",
+            "uri": "dashboard/pelanggan/pesanan/{servis}",
+            "name": "dashboard.pelanggan.orders.show",
+            "middleware": [
+                "web",
+                "auth",
+                "level:1"
+            ]
+        },
+        {
+            "group": "customer",
+            "method": "POST",
+            "uri": "dashboard/pelanggan/pesanan/{servis}/cancel",
+            "name": "dashboard.pelanggan.orders.cancel",
+            "middleware": [
+                "web",
+                "auth",
+                "level:1"
+            ]
+        },
+        {
+            "group": "customer",
+            "method": "POST",
+            "uri": "dashboard/pelanggan/pesan-servis",
+            "name": "dashboard.pelanggan.booking.store",
+            "middleware": [
+                "web",
+                "auth",
+                "level:1"
+            ]
+        },
+        {
+            "group": "customer",
+            "method": "POST",
+            "uri": "dashboard/pelanggan/kendaraan",
+            "name": "dashboard.pelanggan.vehicles.store",
+            "middleware": [
+                "web",
+                "auth",
+                "level:1"
+            ]
+        },
+        {
+            "group": "customer",
+            "method": "PATCH",
+            "uri": "dashboard/pelanggan/kendaraan/{kendaraan}",
+            "name": "dashboard.pelanggan.vehicles.update",
+            "middleware": [
+                "web",
+                "auth",
+                "level:1"
+            ]
+        },
+        {
+            "group": "customer",
+            "method": "PATCH",
+            "uri": "dashboard/pelanggan/profil",
+            "name": "dashboard.pelanggan.profile.update",
+            "middleware": [
+                "web",
+                "auth",
+                "level:1"
+            ]
+        },
+        {
+            "group": "customer",
+            "method": "GET|HEAD",
+            "uri": "dashboard/pelanggan/profil/foto",
+            "name": "dashboard.pelanggan.profile.photo",
+            "middleware": [
+                "web",
+                "auth",
+                "level:1"
+            ]
+        },
+        {
+            "group": "customer",
+            "method": "GET|HEAD",
+            "uri": "dashboard/pelanggan",
+            "name": "dashboard.pelanggan",
+            "middleware": [
+                "web",
+                "auth",
+                "level:1"
+            ]
+        },
+        {
+            "group": "customer",
+            "method": "GET|HEAD",
+            "uri": "dashboard/pelanggan/{section}",
+            "name": "dashboard.pelanggan.section",
+            "middleware": [
+                "web",
+                "auth",
+                "level:1"
+            ]
+        },
+        {
+            "group": "mechanic",
+            "method": "GET|HEAD",
+            "uri": "dashboard/mekanik",
+            "name": "dashboard.mekanik",
+            "middleware": [
+                "web",
+                "auth",
+                "level:2"
+            ]
+        },
+        {
+            "group": "mechanic",
+            "method": "POST",
+            "uri": "dashboard/mekanik/tugas/{task}/sparepart",
+            "name": "dashboard.mekanik.tasks.parts.store",
+            "middleware": [
+                "web",
+                "auth",
+                "level:2"
+            ]
+        },
+        {
+            "group": "mechanic",
+            "method": "PATCH",
+            "uri": "dashboard/mekanik/tugas/{task}/sparepart/{line}",
+            "name": "dashboard.mekanik.tasks.parts.update",
+            "middleware": [
+                "web",
+                "auth",
+                "level:2"
+            ]
+        },
+        {
+            "group": "mechanic",
+            "method": "DELETE",
+            "uri": "dashboard/mekanik/tugas/{task}/sparepart/{line}",
+            "name": "dashboard.mekanik.tasks.parts.destroy",
+            "middleware": [
+                "web",
+                "auth",
+                "level:2"
+            ]
+        },
+        {
+            "group": "mechanic",
+            "method": "GET|HEAD",
+            "uri": "dashboard/mekanik/tugas",
+            "name": "dashboard.mekanik.tasks.index",
+            "middleware": [
+                "web",
+                "auth",
+                "level:2"
+            ]
+        },
+        {
+            "group": "mechanic",
+            "method": "GET|HEAD",
+            "uri": "dashboard/mekanik/tugas/{task}",
+            "name": "dashboard.mekanik.tasks.show",
+            "middleware": [
+                "web",
+                "auth",
+                "level:2"
+            ]
+        },
+        {
+            "group": "mechanic",
+            "method": "POST",
+            "uri": "dashboard/mekanik/tugas/{task}/accept",
+            "name": "dashboard.mekanik.tasks.accept",
+            "middleware": [
+                "web",
+                "auth",
+                "level:2"
+            ]
+        },
+        {
+            "group": "mechanic",
+            "method": "PATCH",
+            "uri": "dashboard/mekanik/tugas/{task}",
+            "name": "dashboard.mekanik.tasks.update",
+            "middleware": [
+                "web",
+                "auth",
+                "level:2"
+            ]
+        },
+        {
+            "group": "admin",
+            "method": "GET|HEAD",
+            "uri": "dashboard/admin",
+            "name": "dashboard.admin",
+            "middleware": [
+                "web",
+                "auth",
+                "level:3"
+            ]
+        },
+        {
+            "group": "payment",
+            "method": "GET|HEAD",
+            "uri": "dashboard/admin/pembayaran-tunai",
+            "name": "dashboard.admin.cash.index",
+            "middleware": [
+                "web",
+                "auth",
+                "level:3"
+            ]
+        },
+        {
+            "group": "payment",
+            "method": "POST",
+            "uri": "dashboard/admin/pembayaran-tunai/{payment}/confirm",
+            "name": "dashboard.admin.cash.confirm",
+            "middleware": [
+                "web",
+                "auth",
+                "level:3"
+            ]
+        },
+        {
+            "group": "admin",
+            "method": "GET|HEAD",
+            "uri": "dashboard/admin/pesanan",
+            "name": "dashboard.admin.orders.index",
+            "middleware": [
+                "web",
+                "auth",
+                "level:3"
+            ]
+        },
+        {
+            "group": "admin",
+            "method": "GET|HEAD",
+            "uri": "dashboard/admin/pesanan/{servis}",
+            "name": "dashboard.admin.orders.show",
+            "middleware": [
+                "web",
+                "auth",
+                "level:3"
+            ]
+        },
+        {
+            "group": "admin",
+            "method": "POST",
+            "uri": "dashboard/admin/pesanan/{servis}/approve",
+            "name": "dashboard.admin.orders.approve",
+            "middleware": [
+                "web",
+                "auth",
+                "level:3"
+            ]
+        },
+        {
+            "group": "admin",
+            "method": "POST",
+            "uri": "dashboard/admin/pesanan/{servis}/reject",
+            "name": "dashboard.admin.orders.reject",
+            "middleware": [
+                "web",
+                "auth",
+                "level:3"
+            ]
+        },
+        {
+            "group": "admin",
+            "method": "POST",
+            "uri": "dashboard/admin/pesanan/{servis}/cancel-work",
+            "name": "dashboard.admin.orders.cancelWork",
+            "middleware": [
+                "web",
+                "auth",
+                "level:3"
+            ]
+        },
+        {
+            "group": "admin",
+            "method": "POST",
+            "uri": "dashboard/admin/pesanan/{servis}/assign",
+            "name": "dashboard.admin.orders.assign",
+            "middleware": [
+                "web",
+                "auth",
+                "level:3"
+            ]
+        },
+        {
+            "group": "owner",
+            "method": "GET|HEAD",
+            "uri": "dashboard/pemilik",
+            "name": "dashboard.pemilik",
+            "middleware": [
+                "web",
+                "auth",
+                "level:4"
+            ]
+        },
+        {
+            "group": "owner",
+            "method": "GET|HEAD",
+            "uri": "dashboard/pemilik/laporan/{type}",
+            "name": "dashboard.pemilik.reports.show",
+            "middleware": [
+                "web",
+                "auth",
+                "level:4"
+            ]
+        },
+        {
+            "group": "export",
+            "method": "GET|HEAD",
+            "uri": "dashboard/pemilik/laporan/{type}/{format}",
+            "name": "dashboard.pemilik.reports.export",
+            "middleware": [
+                "web",
+                "auth",
+                "level:4",
+                "throttle:20,1"
+            ]
+        },
+        {
+            "group": "internal",
+            "method": "GET|HEAD",
+            "uri": "storage/{path}",
+            "name": "storage.local",
+            "middleware": []
+        },
+        {
+            "group": "internal",
+            "method": "PUT",
+            "uri": "storage/{path}",
+            "name": "storage.local.upload",
+            "middleware": []
+        }
+    ],
+    "baseline": {
+        "users": {
+            "count": 8,
+            "sha256": "61565f14ed20cbb9696a111f75a586f47e3bcb81a25699e9e06680f22cd962c8"
+        },
+        "kendaraan": {
+            "count": 6,
+            "sha256": "546d43fd7a0684bad7b066a1b02dc05ccd7e40a052026f4acc7da2ae35d7ecb5"
+        },
+        "layanan": {
+            "count": 14,
+            "sha256": "fa57412fffa73a9afcad867786bc599fcd6dacd7823261f7f7cdf8aea0807cbc"
+        },
+        "sparepart": {
+            "count": 15,
+            "sha256": "4bbb7cab0b50593a1df5350843ef74ea0b761210fac8a1f37c5ab8dac325497e"
+        },
+        "servis": {
+            "count": 9,
+            "sha256": "b6e3f05396ccf4223d0b26e32f53a8476c4b2c9891bf767eb350b36f98d7656d"
+        },
+        "detail_servis": {
+            "count": 15,
+            "sha256": "cff98879686c27fbe4c4c572ff8d83e63364addd850d92e8dc9effbb39423d17"
+        },
+        "pembayaran": {
+            "count": 4,
+            "sha256": "902efdbc3eaecb0b54a4f555a597af42d14189dafe9eada6a3383cee3aa0c4ae"
+        },
+        "penugasan_mekanik": {
+            "count": 6,
+            "sha256": "1bc35dfe67da638387ae85a96b007d7f93d9d7ae0f4a43f6020943290215e6cd"
+        },
+        "riwayat_status": {
+            "count": 40,
+            "sha256": "3358140675794324903a2550601080ea7a1976d20c6269be9ac813ee430dc497"
+        },
+        "notifikasi": {
+            "count": 43,
+            "sha256": "8e4460d1c2bd2e6ab7393485d61769b015beae69d63da309bf5367fdafd869d3"
+        },
+        "midtrans_payment_attempts": {
+            "count": 0,
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+    },
+    "orphans": {
+        "kendaraan.id_pelanggan": 0,
+        "servis.id_kendaraan": 0,
+        "servis.id_pelanggan": 0,
+        "detail_servis.id_layanan": 0,
+        "detail_servis.id_servis": 0,
+        "detail_servis.id_sparepart": 0,
+        "pembayaran.id_penerima": 0,
+        "pembayaran.id_servis": 0,
+        "penugasan_mekanik.id_admin": 0,
+        "penugasan_mekanik.id_mekanik": 0,
+        "penugasan_mekanik.id_servis": 0,
+        "riwayat_status.id_servis": 0,
+        "riwayat_status.id_user": 0,
+        "notifikasi.id_user": 0,
+        "midtrans_payment_attempts.id_pembayaran": 0
+    },
+    "duplicates": {
+        "pembayaran": 0,
+        "notifikasi": 0,
+        "midtrans_payment_attempts": 0,
+        "kendaraan": 0,
+        "active_assignment": 0
+    },
+    "negative_stock": 0,
+    "schema": {
+        "users": {
+            "indexes": [
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id_user"
+                    ],
+                    "type": "btree",
+                    "unique": true,
+                    "primary": true
+                },
+                {
+                    "name": "users_email_unique",
+                    "columns": [
+                        "email"
+                    ],
+                    "type": "btree",
+                    "unique": true,
+                    "primary": false
+                },
+                {
+                    "name": "users_no_hp_unique",
+                    "columns": [
+                        "no_hp"
+                    ],
+                    "type": "btree",
+                    "unique": true,
+                    "primary": false
+                },
+                {
+                    "name": "users_username_unique",
+                    "columns": [
+                        "username"
+                    ],
+                    "type": "btree",
+                    "unique": true,
+                    "primary": false
+                }
+            ],
+            "foreign_keys": []
+        },
+        "kendaraan": {
+            "indexes": [
+                {
+                    "name": "kendaraan_id_pelanggan_foreign",
+                    "columns": [
+                        "id_pelanggan"
+                    ],
+                    "type": "btree",
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "kendaraan_no_polisi_unique",
+                    "columns": [
+                        "no_polisi"
+                    ],
+                    "type": "btree",
+                    "unique": true,
+                    "primary": false
+                },
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id_kendaraan"
+                    ],
+                    "type": "btree",
+                    "unique": true,
+                    "primary": true
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "kendaraan_id_pelanggan_foreign",
+                    "columns": [
+                        "id_pelanggan"
+                    ],
+                    "foreign_schema": "servisa",
+                    "foreign_table": "users",
+                    "foreign_columns": [
+                        "id_user"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "cascade"
+                }
+            ]
+        },
+        "layanan": {
+            "indexes": [
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id_layanan"
+                    ],
+                    "type": "btree",
+                    "unique": true,
+                    "primary": true
+                }
+            ],
+            "foreign_keys": []
+        },
+        "sparepart": {
+            "indexes": [
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id_sparepart"
+                    ],
+                    "type": "btree",
+                    "unique": true,
+                    "primary": true
+                }
+            ],
+            "foreign_keys": []
+        },
+        "servis": {
+            "indexes": [
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id_servis"
+                    ],
+                    "type": "btree",
+                    "unique": true,
+                    "primary": true
+                },
+                {
+                    "name": "servis_id_kendaraan_foreign",
+                    "columns": [
+                        "id_kendaraan"
+                    ],
+                    "type": "btree",
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "servis_id_pelanggan_foreign",
+                    "columns": [
+                        "id_pelanggan"
+                    ],
+                    "type": "btree",
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "servis_kode_servis_unique",
+                    "columns": [
+                        "kode_servis"
+                    ],
+                    "type": "btree",
+                    "unique": true,
+                    "primary": false
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "servis_id_kendaraan_foreign",
+                    "columns": [
+                        "id_kendaraan"
+                    ],
+                    "foreign_schema": "servisa",
+                    "foreign_table": "kendaraan",
+                    "foreign_columns": [
+                        "id_kendaraan"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                },
+                {
+                    "name": "servis_id_pelanggan_foreign",
+                    "columns": [
+                        "id_pelanggan"
+                    ],
+                    "foreign_schema": "servisa",
+                    "foreign_table": "users",
+                    "foreign_columns": [
+                        "id_user"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                }
+            ]
+        },
+        "detail_servis": {
+            "indexes": [
+                {
+                    "name": "detail_servis_id_layanan_foreign",
+                    "columns": [
+                        "id_layanan"
+                    ],
+                    "type": "btree",
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "detail_servis_id_servis_foreign",
+                    "columns": [
+                        "id_servis"
+                    ],
+                    "type": "btree",
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "detail_servis_id_sparepart_foreign",
+                    "columns": [
+                        "id_sparepart"
+                    ],
+                    "type": "btree",
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id_detail"
+                    ],
+                    "type": "btree",
+                    "unique": true,
+                    "primary": true
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "detail_servis_id_layanan_foreign",
+                    "columns": [
+                        "id_layanan"
+                    ],
+                    "foreign_schema": "servisa",
+                    "foreign_table": "layanan",
+                    "foreign_columns": [
+                        "id_layanan"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "set null"
+                },
+                {
+                    "name": "detail_servis_id_servis_foreign",
+                    "columns": [
+                        "id_servis"
+                    ],
+                    "foreign_schema": "servisa",
+                    "foreign_table": "servis",
+                    "foreign_columns": [
+                        "id_servis"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "cascade"
+                },
+                {
+                    "name": "detail_servis_id_sparepart_foreign",
+                    "columns": [
+                        "id_sparepart"
+                    ],
+                    "foreign_schema": "servisa",
+                    "foreign_table": "sparepart",
+                    "foreign_columns": [
+                        "id_sparepart"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "set null"
+                }
+            ]
+        },
+        "pembayaran": {
+            "indexes": [
+                {
+                    "name": "pembayaran_id_penerima_foreign",
+                    "columns": [
+                        "id_penerima"
+                    ],
+                    "type": "btree",
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "pembayaran_id_servis_unique",
+                    "columns": [
+                        "id_servis"
+                    ],
+                    "type": "btree",
+                    "unique": true,
+                    "primary": false
+                },
+                {
+                    "name": "pembayaran_midtrans_order_id_unique",
+                    "columns": [
+                        "midtrans_order_id"
+                    ],
+                    "type": "btree",
+                    "unique": true,
+                    "primary": false
+                },
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id_pembayaran"
+                    ],
+                    "type": "btree",
+                    "unique": true,
+                    "primary": true
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "pembayaran_id_penerima_foreign",
+                    "columns": [
+                        "id_penerima"
+                    ],
+                    "foreign_schema": "servisa",
+                    "foreign_table": "users",
+                    "foreign_columns": [
+                        "id_user"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "set null"
+                },
+                {
+                    "name": "pembayaran_id_servis_foreign",
+                    "columns": [
+                        "id_servis"
+                    ],
+                    "foreign_schema": "servisa",
+                    "foreign_table": "servis",
+                    "foreign_columns": [
+                        "id_servis"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "cascade"
+                }
+            ]
+        },
+        "penugasan_mekanik": {
+            "indexes": [
+                {
+                    "name": "penugasan_mekanik_id_admin_foreign",
+                    "columns": [
+                        "id_admin"
+                    ],
+                    "type": "btree",
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "penugasan_mekanik_id_mekanik_foreign",
+                    "columns": [
+                        "id_mekanik"
+                    ],
+                    "type": "btree",
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "penugasan_mekanik_id_servis_foreign",
+                    "columns": [
+                        "id_servis"
+                    ],
+                    "type": "btree",
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id_penugasan"
+                    ],
+                    "type": "btree",
+                    "unique": true,
+                    "primary": true
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "penugasan_mekanik_id_admin_foreign",
+                    "columns": [
+                        "id_admin"
+                    ],
+                    "foreign_schema": "servisa",
+                    "foreign_table": "users",
+                    "foreign_columns": [
+                        "id_user"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                },
+                {
+                    "name": "penugasan_mekanik_id_mekanik_foreign",
+                    "columns": [
+                        "id_mekanik"
+                    ],
+                    "foreign_schema": "servisa",
+                    "foreign_table": "users",
+                    "foreign_columns": [
+                        "id_user"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                },
+                {
+                    "name": "penugasan_mekanik_id_servis_foreign",
+                    "columns": [
+                        "id_servis"
+                    ],
+                    "foreign_schema": "servisa",
+                    "foreign_table": "servis",
+                    "foreign_columns": [
+                        "id_servis"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "cascade"
+                }
+            ]
+        },
+        "riwayat_status": {
+            "indexes": [
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id_riwayat"
+                    ],
+                    "type": "btree",
+                    "unique": true,
+                    "primary": true
+                },
+                {
+                    "name": "riwayat_status_id_servis_foreign",
+                    "columns": [
+                        "id_servis"
+                    ],
+                    "type": "btree",
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "riwayat_status_id_user_foreign",
+                    "columns": [
+                        "id_user"
+                    ],
+                    "type": "btree",
+                    "unique": false,
+                    "primary": false
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "riwayat_status_id_servis_foreign",
+                    "columns": [
+                        "id_servis"
+                    ],
+                    "foreign_schema": "servisa",
+                    "foreign_table": "servis",
+                    "foreign_columns": [
+                        "id_servis"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "cascade"
+                },
+                {
+                    "name": "riwayat_status_id_user_foreign",
+                    "columns": [
+                        "id_user"
+                    ],
+                    "foreign_schema": "servisa",
+                    "foreign_table": "users",
+                    "foreign_columns": [
+                        "id_user"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "set null"
+                }
+            ]
+        },
+        "notifikasi": {
+            "indexes": [
+                {
+                    "name": "notifikasi_event_key_unique",
+                    "columns": [
+                        "event_key"
+                    ],
+                    "type": "btree",
+                    "unique": true,
+                    "primary": false
+                },
+                {
+                    "name": "notifikasi_id_user_dibaca_at_created_at_index",
+                    "columns": [
+                        "id_user",
+                        "dibaca_at",
+                        "created_at"
+                    ],
+                    "type": "btree",
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id_notifikasi"
+                    ],
+                    "type": "btree",
+                    "unique": true,
+                    "primary": true
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "notifikasi_id_user_foreign",
+                    "columns": [
+                        "id_user"
+                    ],
+                    "foreign_schema": "servisa",
+                    "foreign_table": "users",
+                    "foreign_columns": [
+                        "id_user"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "cascade"
+                }
+            ]
+        },
+        "midtrans_payment_attempts": {
+            "indexes": [
+                {
+                    "name": "midtrans_payment_attempts_id_pembayaran_id_index",
+                    "columns": [
+                        "id_pembayaran",
+                        "id"
+                    ],
+                    "type": "btree",
+                    "unique": false,
+                    "primary": false
+                },
+                {
+                    "name": "midtrans_payment_attempts_midtrans_order_id_unique",
+                    "columns": [
+                        "midtrans_order_id"
+                    ],
+                    "type": "btree",
+                    "unique": true,
+                    "primary": false
+                },
+                {
+                    "name": "primary",
+                    "columns": [
+                        "id"
+                    ],
+                    "type": "btree",
+                    "unique": true,
+                    "primary": true
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "midtrans_payment_attempts_id_pembayaran_foreign",
+                    "columns": [
+                        "id_pembayaran"
+                    ],
+                    "foreign_schema": "servisa",
+                    "foreign_table": "pembayaran",
+                    "foreign_columns": [
+                        "id_pembayaran"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "cascade"
+                }
+            ]
+        }
+    }
+}

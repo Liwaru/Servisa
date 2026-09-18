@@ -64,3 +64,10 @@ test('historical detail map is readonly and never geocodes or allows dragging', 
     const ui=fakeMap(); const adapter=createLeafletMap(ui.L,ui.root,{workshop:{latitude:1.13,longitude:104.055},tileUrl:'tiles'},true,()=>assert.fail());
     adapter.setPoint(1.13,104.055); assert.equal(ui.options().dragging,false); assert.equal(ui.markers[0].opts.draggable,false); assert.equal(ui.map.handlers.click,undefined);
 });
+
+test('editable map enables wheel, controls, touch, pan and keyboard while readonly disables all', () => {
+    for (const readonly of [false,true]) {
+        const ui=fakeMap(); createLeafletMap(ui.L,ui.root,{workshop:{latitude:1.13,longitude:104.055},tileUrl:'tiles'},readonly,()=>{});
+        for (const option of ['scrollWheelZoom','dragging','zoomControl','doubleClickZoom','touchZoom','boxZoom','keyboard']) assert.equal(ui.options()[option],!readonly,option);
+    }
+});

@@ -1,6 +1,6 @@
 export function createLeafletMap(L, root, config, readonly, onPoint) {
     const element = root.querySelector('[data-map]');
-    const map = L.map(element, { scrollWheelZoom: false, dragging: !readonly, zoomControl: !readonly, doubleClickZoom: !readonly, touchZoom: !readonly, boxZoom: !readonly, keyboard: !readonly }).setView([config.workshop.latitude, config.workshop.longitude], 13);
+    const map = L.map(element, { scrollWheelZoom: !readonly, dragging: !readonly, zoomControl: !readonly, doubleClickZoom: !readonly, touchZoom: !readonly, boxZoom: !readonly, keyboard: !readonly }).setView([config.workshop.latitude, config.workshop.longitude], 13);
     L.tileLayer(config.tileUrl, { maxZoom: 19, updateWhenIdle: true, keepBuffer: 1, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' })
         .on('tileerror', () => { root.querySelector('[data-map-message]').textContent = 'Peta dasar gagal dimuat. Pin tetap tersimpan; coba koneksi internet Anda.'; }).addTo(map);
     let marker;

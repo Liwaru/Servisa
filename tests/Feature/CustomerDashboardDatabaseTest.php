@@ -53,14 +53,14 @@ class CustomerDashboardDatabaseTest extends TestCase
 
     private function event(int $order, User $user, string $status, string $time = '2026-09-09 04:30:00'): void
     {
-        DB::table('riwayat_status')->insert([
+        \App\Models\RiwayatStatus::forceCreate([
             'id_servis' => $order, 'id_user' => $user->id_user, 'status' => $status, 'catatan' => 'Catatan '.$order.' '.$status, 'waktu' => $time,
         ]);
     }
 
     private function payment(int $order, string $status, int $amount, ?string $date = null): void
     {
-        DB::table('pembayaran')->insert([
+        \App\Models\Pembayaran::forceCreate([
             'id_servis' => $order, 'metode' => 'qris', 'payment_channel' => 'qris',
             'jumlah' => $amount, 'status' => $status, 'tanggal_bayar' => $date,
         ]);
@@ -257,7 +257,7 @@ class CustomerDashboardDatabaseTest extends TestCase
         $this->assertSame(['0', '3', 'Belum Ada', 'Rp 612.300'], $this->dashboardNodes($newAmount->getContent(), $statPath));
     }
 
-    public function test_sidebar_badge_counts_displayed_events_not_a_fixed_three_or_unread(): void
+    public function test_sidebar_badge_counts_unread_persisted_notifications(): void
     {
         $user = User::factory()->create(['level' => 1]);
         $other = User::factory()->create(['level' => 1]);
@@ -267,18 +267,18 @@ class CustomerDashboardDatabaseTest extends TestCase
         $this->actingAs($user);
         foreach (range(0, 4) as $count) {
             if ($count > 0) {
-                $this->event($id, $user, 'menunggu', '2026-09-09 04:0'.$count.':00');
+                app(\App\Services\CustomerNotificationService::class)->create($user->id_user, 'badge:'.$count, 'Pesanan Dibuat', 'Pembaruan '.$count, 'menunggu', '/dashboard/pelanggan/pesanan/'.$id);
             }
             $response = $this->get('/dashboard')->assertOk()->assertDontSee('Catatan '.$foreign.' menunggu');
             $html = $response->getContent();
             $visible = min($count, 3);
             $this->assertCount($visible, $this->dashboardNodes($html, '//article[@class="d-notification"]'));
-            $this->assertSame($visible ? [(string) $visible] : [], $this->dashboardNodes($html, '//aside//span[@class="d-count"]'));
+            $this->assertSame($count ? [(string) $count] : [], $this->dashboardNodes($html, '//aside//span[@class="d-count"]'));
             if ($visible) {
-                $response->assertSee($visible.' notifikasi terbaru ditampilkan')->assertSee('bukan jumlah belum dibaca');
+                $response->assertSee($count.' notifikasi belum dibaca');
             }
         }
-        DB::table('riwayat_status')->where('id_servis', $id)->delete();
+        app(\App\Services\CustomerNotificationService::class)->markAllAsRead($user);
         $empty = $this->get('/dashboard')->assertOk();
         $this->assertSame([], $this->dashboardNodes($empty->getContent(), '//aside//span[@class="d-count"]'));
     }
@@ -307,7 +307,7 @@ class CustomerDashboardDatabaseTest extends TestCase
                 $this->assertCount(3, $data['notifications']);
             }
             $this->assertSame($counts[0], $counts[1]);
-            $this->assertLessThanOrEqual(20, $counts[1]);
+            $this->assertLessThanOrEqual(22, $counts[1]);
         } finally {
             Model::preventLazyLoading(false);
             DB::disableQueryLog();

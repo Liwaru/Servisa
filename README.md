@@ -1,137 +1,193 @@
 # Servisa
 
-Aplikasi layanan servis kendaraan berbasis Laravel 12. Lingkungan Docker terdiri dari Nginx, PHP 8.2-FPM, dan MySQL 8.4.
+Platform manajemen servis kendaraan berbasis web untuk pelanggan, admin, mekanik, dan pemilik. Proyek sekolah ini mendukung layanan bengkel/panggilan, pelacakan pekerjaan, Midtrans Sandbox, dan laporan bisnis.
 
-## Menjalankan dengan Docker
+> **Status QA (18 September 2026): NOT YET 100%.** Full Laravel lulus 272 tests / 2.894 assertions; setelah ditemukan celah penyimpanan foto publik, perbaikannya lulus 18 tes terarah / 172 assertions (termasuk satu regresi baru). Full suite tidak diulang. JS 63/63 dan production build lulus. HTTP booking bengkel/panggilan sampai cash lunas, invoice, stok dan cleanup DB lulus. Settlement/webhook Midtrans nyata, visual desktop/mobile, console dan layout cetak/Office masih belum terverifikasi. Lihat [laporan final](docs/final-audit-2026-09-15.md).
 
-Prasyarat: Docker Desktop sudah berjalan.
+## Fitur Utama
 
-1. Buat konfigurasi lokal:
+| Role | Fitur tersedia |
+| --- | --- |
+| Pelanggan | Register/login, profil/foto/lokasi, kendaraan, booking bengkel/panggilan, pesanan/pembatalan yang diizinkan, pembayaran, invoice terotorisasi, riwayat, notifikasi |
+| Admin | Approval/penolakan, assign mekanik, monitoring, konfirmasi cash pending, pembatalan pekerjaan sebelum final dengan pengembalian stok |
+| Mekanik | Tugas sendiri, penerimaan, perjalanan, pemeriksaan, catatan, progress sampai selesai_servis, tambah/ubah/hapus sparepart selama pemeriksaan/perbaikan |
+| Pemilik | Dashboard DB, Laporan Pendapatan/Pelanggan/Servis, grafik harian/mingguan/bulanan/tahunan, filter/search, Print/Excel/Word |
+
+Cash tetap **menunggu** sampai admin menerima uang dan menekan **Konfirmasi Pembayaran**. Konfirmasi yang sah menyelesaikan servis, membuat notifikasi dan membuka invoice; pembayaran elektronik tidak dapat dikonfirmasi manual. Sparepart aktif yang kompatibel mengurangi stok saat ditambahkan, mengembalikan selisih saat jumlah berkurang, dan memulihkan stok saat dihapus/dibatalkan. Harga/nama disimpan sebagai snapshot; baris arsip sebelum migration tetap read-only karena tidak memiliki bukti pengurangan stok. Reset password email otomatis tidak tersedia; halaman bantuan menjelaskan batas ini. Dokumen kebijakan pada landing masih berupa pemberitahuan presentasi.
+
+## Teknologi
+
+Laravel 12, PHP 8.2-FPM, MySQL 8.4, Docker Compose, Nginx, Blade, JavaScript, Vite 7, Chart.js 4, Leaflet, OpenStreetMap/Nominatim, Midtrans Snap Sandbox via Laravel HTTP client, PhpSpreadsheet, PHPWord. Versi terkunci pada composer.lock/package-lock.json.
+
+```text
+Browser → Nginx → Laravel / PHP-FPM → MySQL
+                       ├─ Midtrans Sandbox
+                       └─ Nominatim
+Browser → tile OpenStreetMap
+```
+
+## Role
+
+| Level | Role | Dashboard |
+| ---: | --- | --- |
+| 1 | Pelanggan | /dashboard/pelanggan |
+| 2 | Mekanik | /dashboard/mekanik |
+| 3 | Admin | /dashboard/admin |
+| 4 | Pemilik | /dashboard/pemilik |
+
+Semua dashboard memakai auth dan role. Pelanggan hanya melihat pesanan/payment/invoice sendiri, mekanik hanya tugas miliknya. Reporting/export owner-only dan read-only.
+
+Foto profil baru disimpan pada disk `local` (privat) dan disajikan melalui endpoint pemilik. Foto lama tetap dibaca tanpa memindahkan data baseline; aturan Nginx dan Apache memblokir URL `/storage/profile-photos/`. Setelah memperbarui konfigurasi Nginx, jalankan `docker compose exec web nginx -t` lalu `docker compose exec web nginx -s reload`. Server lain harus menerapkan pembatasan setara sebelum mengekspos `storage:link` untuk direktori foto lama.
+
+## Instalasi Docker
+
+Prasyarat: Git, Docker Engine/Desktop dengan Compose v2, Node.js **22.12+** dan npm. PHP/Composer tersedia pada container. WSL tidak wajib.
+
+1. Clone dengan URL repository proyek Anda:
+
+   ```sh
+   git clone <URL_REPOSITORY_SERVISA> Servisa
+   cd Servisa
+   ```
+
+2. Pada **clone baru**, salin konfigurasi. Jangan menimpa `.env` existing:
 
    ```powershell
    Copy-Item .env.example .env
    ```
 
-2. Build dan jalankan seluruh container:
+   Linux/macOS: `cp .env.example .env`. Default contoh sesuai Docker: host `db`, database/user `servisa`, password demo `servisa_password`, APP_URL `http://localhost:8000`. Compose menetapkan environment DB demo; mengganti credential memerlukan penyesuaian environment **app dan db** di Compose, bukan hanya `.env`. Jangan mengganti credential volume existing tanpa prosedur migrasi yang sesuai.
 
-   ```powershell
+3. Jalankan container dan siapkan aplikasi:
+
+   ```sh
    docker compose up -d --build
+   docker compose exec app composer install --no-interaction --prefer-dist --optimize-autoloader
+   docker compose exec app php artisan key:generate
+   docker compose exec app php artisan migrate
+   docker compose exec app php artisan storage:link
    ```
 
-   Saat pertama dijalankan, container aplikasi otomatis menjalankan `composer install`, membuat `APP_KEY` bila masih kosong, menjalankan migrasi, dan mengisi data awal.
+   `key:generate` hanya ketika APP_KEY kosong pada clone baru. Startup tidak otomatis menjalankan Composer/migration/seeder. FPM healthy bukan berarti key/dependency/schema sudah disiapkan. Pada Linux pastikan storage dan bootstrap/cache writable oleh www-data; bila diperlukan pada clone lokal baru:
 
-3. Buka aplikasi di [http://localhost:8000](http://localhost:8000).
+   ```sh
+   docker compose exec -u root app sh -c 'chown -R www-data:www-data storage bootstrap/cache && chmod -R ug+rwX storage bootstrap/cache'
+   ```
 
-Perintah yang berguna:
+4. Opsional, hanya untuk **DB demo baru**:
 
-```powershell
-docker compose ps
-docker compose logs -f
-docker compose exec app php artisan test
-docker compose down
+   ```sh
+   docker compose exec app php artisan db:seed
+   ```
+
+   Baca sifat seeder di bawah. Tidak perlu seed setiap startup.
+
+5. Build frontend:
+
+   ```sh
+   npm ci
+   npm run build
+   ```
+
+   PowerShell dapat memakai `npm.cmd ci` / `npm.cmd run build` bila script npm diblokir.
+
+6. Buka [localhost:8000](http://localhost:8000). Startup berikutnya cukup `docker compose up -d`.
+
+Service: app internal 9000, web host 8000, MySQL internal 3306/host 3307. APP_PORT dan DB_FORWARD_PORT dapat disesuaikan. Source/config Nginx memakai relative mount; database memakai named volume. `docker compose down` tanpa `-v` mempertahankan database. Dependency startup: DB healthy → app healthy → web.
+
+## Demo Data / Seeder
+
+DatabaseSeeder membuat akun jika username belum ada, lalu ServisaCatalogSeeder mengisi 14 layanan/15 sparepart. Catalog memakai upsert: tidak menggandakan ID, **tetapi dapat mereset harga, status, dan stok**. Gunakan hanya pada DB demo baru.
+
+| Username demo | Password demo | Level |
+| --- | --- | ---: |
+| pelanggan | pelanggan | 1 |
+| mekanik | mekanik | 2 |
+| admin | admin | 3 |
+| pemilik | pemilik | 4 |
+
+Credential ini sengaja untuk demo lokal; jangan dipakai production. Seeder tidak mereset password akun existing.
+
+Opsional dataset presentasi setelah default seed, hanya pada database demo/disposable:
+
+```sh
+docker compose exec app php artisan db:seed --class=ServisaDevelopmentDataSeeder
+docker compose exec app php artisan db:seed --class=ServisaUserProfileSeeder
 ```
 
-MySQL dapat diakses dari komputer host melalui port `3307`. Data disimpan secara permanen pada volume `servisa_mysql_data`. Untuk menghapus container tanpa menghapus database, gunakan `docker compose down` tanpa opsi `-v`.
+DevelopmentDataSeeder hanya local/testing, menambah kendaraan dan delapan pesanan bertanggal tetap Agustus–September 2026. Pesanan existing dilewati, konflik kendaraan ditolak. Akun baru dev_pelanggan_1/2 dan dev_mekanik_1/2 memakai password demo `ServisaDev!2026`. ProfileSeeder hanya mengisi field kosong. Pembayaran buatan development seeder ditandai is_simulation=true agar tidak masuk pendapatan nyata; data lama DB existing tidak diubah otomatis.
 
-Akun demo:
+Ketiga seeder diuji dua kali pada SQLite kosong tanpa duplikasi. Ini **bukan** jaminan aman menjalankan ulang catalog seeder pada stok operasional yang telah berubah. Final audit tidak seed DB utama.
 
-| Username | Password | Level |
-|---|---|---|
-| `pelanggan` | `pelanggan` | Pelanggan |
-| `mekanik` | `mekanik` | Mekanik |
-| `admin` | `admin` | Admin |
-| `pemilik` | `pemilik` | Pemilik |
+## Alur Servis
 
-## Loading Global Servisa
-
-Semua form `POST`, `PUT`, `PATCH`, dan `DELETE` otomatis menampilkan overlay serta mencegah double-submit. Teks proses dapat ditentukan pada form:
-
-```blade
-<form method="POST" data-servisa-loader-text="Menyimpan data...">
+```text
+menunggu → diterima → mekanik_ditugaskan
+  bengkel:   → pemeriksaan
+  panggilan: → menuju_lokasi → tiba_di_lokasi → pemeriksaan
+→ dalam_perbaikan → selesai_servis
+→ selesai (setelah cash dikonfirmasi admin atau Midtrans terverifikasi)
 ```
 
-Loader dapat dipanggil langsung atau dipakai sebagai komponen inline:
+Pemeriksaan/catatan diwajibkan sesuai tahap, transisi lompat ditolak. Total dihitung server dari subtotal snapshot ditambah biaya panggilan setelah setiap perubahan sparepart dan sebelum selesai_servis. Sparepart read-only setelah selesai_servis/selesai/dibatalkan. Admin mengonfirmasi cash di `/dashboard/admin/pembayaran-tunai`; transaction dan row lock mencegah konfirmasi ganda maupun stok negatif. Invoice Midtrans memerlukan berhasil dan verified_at; invoice historis lunas tetap kompatibel. Jangan mengubah DB manual untuk menyimulasikan sukses.
 
-```javascript
-showServisaLoader('Mencari mekanik...');
-hideServisaLoader();
+## Midtrans Sandbox
+
+Isi Server Key/Client Key sandbox sendiri pada `.env`; contoh tetap kosong. Jangan commit key. MIDTRANS_IS_PRODUCTION=false; mode production ditolak. Tanpa konfigurasi, elektronik ditolak aman 503.
+
+Nominal Snap berasal dari DB. Callback frontend hanya UX/navigasi. `POST /payments/midtrans/notification` memverifikasi signature dan Get Status API sebelum mengubah status. Retry menggunakan attempt terpisah; satu record pembayaran final per servis. Tombol **Cek Status Pembayaran** memakai API backend.
+
+Webhook tidak dapat menjangkau localhost langsung. Gunakan HTTPS publik/tunnel yang dikelola sendiri dan konfigurasi notification URL merchant bila menguji webhook. Audit terbaru berhasil membuat satu Snap Sandbox nyata Rp10.000 dan memeriksa Get Status tanpa uang asli; metode belum dipilih sehingga belum membuktikan settlement/webhook. Kedua key Sandbox terisi, tanpa ditampilkan atau diubah. Tunnel tidak dibuka. [Detail integrasi](docs/midtrans-sandbox-integration-2026-09-14.md).
+
+## Peta / Nominatim
+
+Leaflet menggunakan tile OSM dengan atribusi. Reverse geocoding melalui backend memiliki cache 24 jam, shared lock, interval minimal 1,1 detik, dan fallback alamat manual. Untuk demo bertrafik kecil saja: [kebijakan Nominatim](https://operations.osmfoundation.org/policies/nominatim/) membatasi seluruh aplikasi maksimum 1 request/detik, mewajibkan identitas User-Agent/atribusi, melarang autocomplete/bulk sistematis dan pengiriman data rahasia. Pengelola bertanggung jawab atas kepatuhan penggunaan layanan publik ini.
+
+Ubah URL/User-Agent/provider melalui SERVISA_* untuk kebutuhan deployment; multi-instance memerlukan limiter bersama. Koordinat bengkel bawaan adalah titik demo Batam Centre, bukan alamat usaha terverifikasi. Sesuaikan lokasi nyata sebelum operasional.
+
+## Laporan Pemilik
+
+Hanya Pendapatan, Pelanggan, Servis; summary/chart/table/export memakai query/business rule yang sama. Filter WIB, search, pagination 15 baris. Grafik otomatis: 30 hari, 12 minggu (Senin), 12 bulan, 5 tahun; bucket kosong nol. Pendapatan hanya pembayaran berhasil valid, tanpa arsip simulasi.
+
+Print menggunakan view khusus. Excel/Word adalah OOXML asli; export mengikuti filter/search, maksimal 5.000 baris agar penggunaan memori sinkron terkendali. Chart.js hanya dimuat halaman owner dengan fallback SVG/tabel. [Aturan lengkap](docs/owner-dashboard-reports-2026-09-15.md).
+
+## Pengujian
+
+Gunakan SQLite in-memory dan cache testing terpisah agar DB utama aman:
+
+```sh
+docker compose exec -e APP_ENV=testing -e DB_CONNECTION=sqlite -e DB_DATABASE=:memory: -e DB_URL= -e SESSION_DRIVER=array -e CACHE_STORE=array -e APP_CONFIG_CACHE=/tmp/servisa-test-config.php -e APP_ROUTES_CACHE=/tmp/servisa-test-routes.php app php vendor/phpunit/phpunit/phpunit
+node --test tests/*.test.mjs
+npm run build
 ```
 
-```blade
-<x-servisa-loader text="Memuat laporan..." />
+Jika PHP container tidak memiliki pdo_sqlite, gunakan PHP host 8.2+ dengan sqlite, GD, zip, XML dan mbstring, serta environment testing yang sama. Jangan migrate:fresh/seed database operasional untuk pengujian. Midtrans tests memakai mock HTTP.
+
+Audit HTTP opsional membuat fixture sementara dan cleanup otomatis. Jalankan **berurutan**, agar pemeriksaan baseline tidak saling mengganggu:
+
+```sh
+docker compose exec -T app php tools/verify-final-e2e.php --run
+docker compose exec -T app php tools/verify-owner-reports.php --run
+docker compose exec -T app php tools/verify-private-profile.php --run
+docker compose exec -T app php tools/verify-internal-links.php --run
+docker compose exec -T app php tools/midtrans-readiness.php
 ```
 
-Pemanggilan `fetch` otomatis memakai loader dan menyembunyikannya di `finally`. Gunakan opsi berikut untuk mengatur teks atau melewati loader pada request yang benar-benar instan:
+## Performa / Deployment
 
-```javascript
-fetch('/api/servis', { servisaLoaderText: 'Mengirim permintaan...' });
-fetch('/api/status', { servisaLoader: false });
-```
+Windows bind mount dapat menghasilkan TTFB 3–8 detik pada lingkungan audit. WSL2/Linux filesystem atau named volume vendor/node_modules adalah opsi, bukan kewajiban. Tidak dilakukan perubahan arsitektur besar. Skrip `docker/performance-check.sh` dan [laporan performa](docs/performance-audit-2026-09-13.md) tersedia untuk pengukuran.
 
-## Struktur Container
+Deployment publik memerlukan **APP_DEBUG=false**, APP_ENV=production, HTTPS, credential DB/mail unik, backup, izin file dan akses port DB yang sesuai. Compose saat ini memaksa APP_ENV local serta credential demo: sesuaikan environment Compose untuk deployment. Pembayaran tetap sandbox-only. Tinjau kebijakan publik, kebutuhan reset akun, transaksi gateway nyata, serta visual sebelum menyatakan siap produksi. Bangun ulang/bersihkan config dan route cache setelah perubahan konfigurasi.
 
-- `web`: Nginx, port `8000`.
-- `app`: PHP 8.2-FPM dan Laravel.
-- `db`: MySQL 8.4, port host `3307`.
+`.env` dan variannya, vendor/node_modules, build, log, cache PHP, dan database lokal diabaikan Git. Jangan upload dump DB, data pelanggan, key, cookie/session atau export audit. Lockfile dan source/assets/docs tetap disertakan. Tidak ada commit/push otomatis.
 
----
+## Dokumentasi
 
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+- [Final QA / GitHub readiness](docs/final-audit-2026-09-15.md) — status terbaru dan gap implementasi.
+- [Customer](docs/customer-complete-2026-09-14.md)
+- [Admin](docs/admin-approval-assignment-2026-09-13.md)
+- [Mekanik](docs/mechanic-workflow-2026-09-14.md)
+- [Midtrans](docs/midtrans-sandbox-integration-2026-09-14.md)
+- [Owner / laporan](docs/owner-dashboard-reports-2026-09-15.md)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
-
-## About Laravel
-
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
-
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-## Laravel Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Dokumen lama mencerminkan tahap implementasi saat dibuat. Gunakan laporan final untuk batas sistem saat ini.

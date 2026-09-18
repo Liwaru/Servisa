@@ -56,7 +56,20 @@ class AuthController extends Controller
             'level' => (int) $user->level,
         ]);
 
-        return redirect()->intended(route($this->dashboardRoute((int) $user->level)));
+        $dashboard = route($this->dashboardRoute((int) $user->level));
+        $intended = $request->session()->pull('url.intended');
+        if (is_string($intended)) {
+            $parts = parse_url($intended);
+            $path = $parts['path'] ?? '';
+            $prefix = parse_url($dashboard, PHP_URL_PATH);
+            $sameOrigin = ! isset($parts['host']) || (($parts['scheme'] ?? '') === $request->getScheme()
+                && $parts['host'] === $request->getHost() && ($parts['port'] ?? $request->getPort()) === $request->getPort());
+            if ($sameOrigin && ! str_starts_with($intended, '//') && ($path === $prefix || str_starts_with($path, $prefix.'/'))) {
+                return redirect()->to($path.(isset($parts['query']) ? '?'.$parts['query'] : ''));
+            }
+        }
+
+        return redirect()->to($dashboard);
     }
 
     public function showRegister(): View

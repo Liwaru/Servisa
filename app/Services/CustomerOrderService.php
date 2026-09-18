@@ -20,7 +20,7 @@ class CustomerOrderService
     {
         return [
             'kendaraan' => fn ($query) => $query->where('id_pelanggan', $user->id_user),
-            'detailServis.layanan', 'detailServis.sparepart', 'pembayaran',
+            'detailServis.layanan', 'detailServis.sparepart', 'pembayaran.attempts',
             'penugasanMekanik' => fn ($query) => $query->orderByDesc('tanggal_ditugaskan')->orderByDesc('id_penugasan'),
             'penugasanMekanik.mekanik',
             'riwayatStatus' => fn ($query) => $query->orderBy('waktu')->orderBy('id_riwayat'),
@@ -60,6 +60,7 @@ class CustomerOrderService
             if ($order->status_servis !== 'menunggu') {
                 throw ValidationException::withMessages(['cancel' => 'Pesanan hanya dapat dibatalkan saat masih menunggu konfirmasi.']);
             }
+            app(SparepartUsageService::class)->restoreForCancellationLocked($order);
             $order->status_servis = 'dibatalkan';
             $order->save();
             $order->riwayatStatus()->make()->forceFill([

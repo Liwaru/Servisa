@@ -5,6 +5,7 @@
     const close = document.querySelector('.d-drawer-close');
     const scrim = document.querySelector('.d-scrim');
     const mobile = window.matchMedia('(max-width: 1050px)');
+    const bell = document.querySelector('.account-bell');
     const profile = document.querySelector('.d-profile');
     function setDrawer(open, restoreFocus = true) {
         sidebar.classList.toggle('is-open', open);
@@ -22,6 +23,7 @@
     setDrawer(false, false);
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape') {
+            if (bell?.open) { bell.open = false; bell.querySelector('summary').focus(); }
             if (sidebar.classList.contains('is-open')) setDrawer(false);
             if (profile.open) { profile.open = false; profile.querySelector('summary').focus(); }
         }
@@ -32,6 +34,7 @@
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     });
     document.addEventListener('click', event => {
+        if (bell && !bell.contains(event.target)) bell.open = false;
         if (!profile.contains(event.target)) profile.open = false;
     });
 })();

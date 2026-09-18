@@ -6,6 +6,7 @@ use App\Models\Servis;
 use App\Models\User;
 use App\Services\CallLocationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
@@ -163,6 +164,11 @@ class MechanicCallTest extends TestCase
         $this->actingAs($this->customer)->postJson('/dashboard/pelanggan/lokasi/preview', $this->point() + ['geocode' => true])->assertOk()->assertJsonPath('alamat', 'Batam Centre, Indonesia');
         $this->postJson('/dashboard/pelanggan/lokasi/preview', $this->point() + ['geocode' => true])->assertOk()->assertJsonPath('alamat', 'Batam Centre, Indonesia');
         $other = User::factory()->create(['level' => 1]);
+        // Keep the shared gate active even when Windows filesystem I/O takes >1.1s.
+        // The first call must have created it; production timing stays unchanged.
+        $cache = Cache::store('array');
+        $this->assertNotNull($cache->get('servisa:nominatim:next'));
+        $cache->put('servisa:nominatim:next', microtime(true) + 60, 60);
         $this->actingAs($other)->postJson('/dashboard/pelanggan/lokasi/preview', $this->point(1) + ['geocode' => true])->assertOk()->assertJsonPath('alamat', null);
         Http::assertSentCount(1);
         Http::assertSent(fn ($request) => $request->hasHeader('User-Agent', config('servisa.geocoding.user_agent')) && $request['format'] === 'jsonv2' && isset($request['lat'], $request['lon']));

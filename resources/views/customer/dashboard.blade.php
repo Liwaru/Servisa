@@ -46,7 +46,7 @@
     </section>
     <section class="d-panel d-notifications">
         <header class="d-panel-heading"><h2>Notifikasi Terbaru</h2><a href="{{ route('dashboard.pelanggan.section', 'notifikasi') }}">Lihat Semua <x-dashboard-icon name="arrow-right" /></a></header>
-        <div>@forelse($notifications as $notification)<article class="d-notification"><span class="d-notification-icon {{ $notification['success'] ? 'is-success' : '' }}"><x-dashboard-icon :name="$notification['icon']" /></span><div><h3>{{ $notification['title'] }}</h3><p>{{ $notification['description'] }}</p></div><span class="d-notification-time">{{ $notification['time'] }}</span></article>@empty<div class="d-empty"><h3>Belum Ada Notifikasi</h3><p>Perkembangan servis Anda akan tampil di sini.</p></div>@endforelse</div>
+        <div>@forelse($notifications as $notification)<article class="d-notification"><span class="d-notification-icon {{ $notification['success'] ? 'is-success' : '' }}"><x-dashboard-icon :name="$notification['icon']" /></span><div><form method="POST" action="{{ route('dashboard.pelanggan.notifications.open', $notification['id']) }}">@csrf<h3><button type="submit" style="font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer">{{ $notification['title'] }}</button></h3></form><p>{{ $notification['description'] }}</p></div><span class="d-notification-time">{{ $notification['time'] }}</span></article>@empty<div class="d-empty"><h3>Belum Ada Notifikasi</h3><p>Perkembangan servis Anda akan tampil di sini.</p></div>@endforelse</div>
     </section>
 </div>
 <x-customer.how-it-works-modal />

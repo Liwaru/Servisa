@@ -1,14 +1,18 @@
 (() => {
     'use strict';
+    const LOADER_MIN_VISIBLE_MS = 800;
+    const LOADER_FADE_MS = 200;
+    const now = () => performance.now();
 
     const overlay = document.querySelector('[data-servisa-loader-overlay]');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let activeFetches = 0;
     const animations = new Map();
     let preloadPending = !!overlay?.hasAttribute('data-servisa-preload') && !overlay.hidden;
-    let loadTimer;
     let fadeTimer;
-    let navigationTimer;
+    let minimumTimer;
+    let finishing = false;
+    let shownAt = window.servisaLoaderShownAt ?? now();
     let navigating = false;
     let safetyTimer;
     const revealPage = () => {
@@ -24,11 +28,13 @@
 
     const cancelPreload = () => {
         preloadPending = false;
-        clearTimeout(loadTimer);
         clearTimeout(fadeTimer);
+        clearTimeout(minimumTimer);
+        finishing = false;
         clearTimeout(window.servisaPreloadSafety);
         clearTimeout(safetyTimer);
         overlay?.classList.remove('is-leaving');
+        overlay?.classList.remove('is-ready');
     };
 
     const initialiseAnimation = (root) => {
@@ -83,8 +89,10 @@
             return;
         }
 
+        if (overlay.hidden || finishing) shownAt = now();
         cancelPreload();
-        safetyTimer = setTimeout(window.hideServisaLoader, 8000);
+        safetyTimer = setTimeout(() => window.hideServisaLoader(true), 8000);
+        overlay.style?.setProperty('--servisa-loader-fade', `${LOADER_FADE_MS}ms`);
 
         const status = overlay.querySelector('[data-servisa-loader-text]');
         if (status) {
@@ -99,9 +107,8 @@
         document.body.classList.add('page-loading');
     };
 
-    window.hideServisaLoader = () => {
+    const hideImmediately = () => {
         navigating = false;
-        clearTimeout(navigationTimer);
         revealPage();
         cancelPreload();
         if (overlay) {
@@ -113,6 +120,25 @@
 
         document.body.classList.remove('servisa-loader-active');
         restoreForms();
+    };
+
+    window.hideServisaLoader = (force = false) => {
+        if (force === true || reducedMotion.matches || !overlay || overlay.hidden) { hideImmediately(); return; }
+        if (navigating || activeFetches > 0 || finishing) return;
+        preloadPending = false;
+        clearTimeout(window.servisaPreloadSafety);
+        revealPage();
+        document.body.classList.remove('servisa-loader-active');
+        overlay.classList.add('is-ready'); // Minimum display is visual; release page interaction once ready.
+        overlay.style?.setProperty('--servisa-loader-fade', `${LOADER_FADE_MS}ms`);
+        finishing = true;
+        const fade = () => {
+            overlay.classList.add('is-leaving');
+            fadeTimer = setTimeout(hideImmediately, LOADER_FADE_MS);
+        };
+        const remaining = Math.max(0, LOADER_MIN_VISIBLE_MS - (now() - shownAt));
+        if (remaining === 0) fade();
+        else minimumTimer = setTimeout(fade, remaining);
     };
 
     document.addEventListener('submit', (event) => {
@@ -155,8 +181,8 @@
         if (navigating) return;
         navigating = true;
         window.showServisaLoader('Memuat Servisa...');
-        // Give the current page a paint opportunity, never a long transition delay.
-        navigationTimer = setTimeout(() => window.location.assign(url.href), 60);
+        // Start navigation immediately. Only dismissal on the destination has a minimum duration.
+        window.location.assign(url.href);
     });
 
     if (typeof window.fetch === 'function') {
@@ -188,7 +214,8 @@
     }
 
     window.addEventListener('pageshow', (event) => {
-        if (!event.persisted) return;
+        if (event.persisted) { activeFetches = 0; window.hideServisaLoader(true); return; }
+        if (!event.persisted && (activeFetches > 0 || navigating)) return;
         activeFetches = 0;
         window.hideServisaLoader();
     });
@@ -202,27 +229,10 @@
         document.body.classList.add('page-loading');
     });
 
-    const finishPreload = async () => {
+    const finishPreload = () => {
         if (!preloadPending) return;
-        // DOMContentLoaded already follows deferred application JS and its CSS.
-        // Only explicitly critical assets may extend the wait, for at most 900ms.
-        const critical = [...document.querySelectorAll('img[fetchpriority="high"], img[data-servisa-critical], link[as="image"][data-servisa-critical]')];
-        const waits = critical.map((asset) => {
-            if (asset.tagName === 'IMG') return asset.decode ? asset.decode() : Promise.resolve();
-            if (asset.dataset.ready === 'true') return Promise.resolve();
-            return new Promise(resolve => {
-                asset.addEventListener('load', resolve, { once: true });
-                asset.addEventListener('error', resolve, { once: true });
-            });
-        });
-        if (waits.length) await Promise.race([
-            Promise.allSettled(waits),
-            new Promise(resolve => { loadTimer = setTimeout(resolve, 900); }),
-        ]);
-        clearTimeout(loadTimer);
-        if (!preloadPending) return;
-        overlay.classList.add('is-leaving');
-        fadeTimer = setTimeout(window.hideServisaLoader, reducedMotion.matches ? 0 : 250);
+        // DOM readiness starts only the remaining visual duration; no network/image wait.
+        window.hideServisaLoader();
     };
     window.addEventListener('servisa:lottie-ready', initialiseAnimations);
     if (document.readyState === 'loading') {
