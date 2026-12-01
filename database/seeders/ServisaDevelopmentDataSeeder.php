@@ -84,7 +84,7 @@ class ServisaDevelopmentDataSeeder extends Seeder
                 $end = $start->addMinutes((count($timeline) - 1) * 25);
                 $stamps = ['created_at' => $start, 'updated_at' => $end];
                 $id = DB::table('servis')->insertGetId([
-                    'kode_servis' => $code, 'id_pelanggan' => $owner, 'id_kendaraan' => $vehicles[$vehicle],
+                    'data_origin' => 'demo', 'kode_servis' => $code, 'id_pelanggan' => $owner, 'id_kendaraan' => $vehicles[$vehicle],
                     'jenis_servis' => $kind, 'keluhan' => $complaint, 'tanggal_servis' => $date,
                     'alamat_lokasi' => $address, 'latitude' => null, 'longitude' => null,
                     'biaya_panggilan' => $fee, 'total_biaya' => 0, 'status_servis' => $status,
@@ -153,10 +153,11 @@ class ServisaDevelopmentDataSeeder extends Seeder
             if (User::where('username', $username)->orWhere('no_hp', $phone)->exists()) {
                 continue;
             }
-            $user = User::firstOrCreate(['username' => $username], [
+            $user = User::unguarded(fn () => User::firstOrCreate(['username' => $username], [
+                'data_origin' => 'demo',
                 'no_hp' => $phone, 'level' => $level, 'status_akun' => 'aktif',
                 'password' => Hash::make('ServisaDev!2026'),
-            ]);
+            ]));
             $ids[] = $user->id_user;
         }
 

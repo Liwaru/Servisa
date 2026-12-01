@@ -25,6 +25,7 @@ class StoreServisRequest extends FormRequest
                 }
             }],
             'alamat_lokasi' => ['exclude_unless:jenis_servis,panggilan', 'required', 'string', 'max:2000'],
+            'location_confirmed' => ['exclude_unless:jenis_servis,panggilan', 'accepted'],
             'latitude' => ['exclude_unless:jenis_servis,panggilan', 'required', 'numeric', 'between:-90,90'],
             'longitude' => ['exclude_unless:jenis_servis,panggilan', 'required', 'numeric', 'between:-180,180'],
             'detail_alamat' => ['exclude_unless:jenis_servis,panggilan', 'nullable', 'string', 'max:500'],

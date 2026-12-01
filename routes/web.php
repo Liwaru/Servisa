@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/payments/midtrans/notification', [\App\Http\Controllers\MidtransPaymentController::class, 'notification'])->name('payments.midtrans.notification');
 
-Route::view('/', 'landing')->name('home');
+Route::get('/', \App\Http\Controllers\LandingController::class)->name('home');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

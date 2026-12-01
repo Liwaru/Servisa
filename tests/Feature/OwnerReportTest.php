@@ -28,14 +28,14 @@ class OwnerReportTest extends TestCase
     {
         parent::setUp();
         $this->travelTo(CarbonImmutable::parse('2026-09-15 12:00:00', 'UTC'));
-        $this->actingAs(User::factory()->create(['level' => 4]));
-        $this->customer = User::factory()->create(['level' => 1, 'nama_lengkap' => 'Rina & Putri', 'email' => 'rina@example.test', 'created_at' => '2026-09-01 00:00:00']);
+        $this->actingAs(User::factory()->create(['data_origin' => 'operational', 'level' => 4]));
+        $this->customer = User::factory()->create(['data_origin' => 'operational', 'level' => 1, 'nama_lengkap' => 'Rina & Putri', 'email' => 'rina@example.test', 'created_at' => '2026-09-01 00:00:00']);
         $this->vehicle = DB::table('kendaraan')->insertGetId(['id_pelanggan' => $this->customer->id_user, 'jenis_kendaraan' => 'mobil', 'merk' => 'Toyota', 'model' => 'Avanza', 'no_polisi' => 'BP OWNER 1']);
     }
 
     private function order(string $status = 'selesai', string $date = '2026-09-10 00:00:00', array $extra = []): Servis
     {
-        return Servis::forceCreate(array_merge(['id_pelanggan' => $this->customer->id_user, 'id_kendaraan' => $this->vehicle, 'kode_servis' => 'OWNER-'.++$this->serial,
+        return Servis::forceCreate(array_merge(['data_origin' => 'operational', 'id_pelanggan' => $this->customer->id_user, 'id_kendaraan' => $this->vehicle, 'kode_servis' => 'OWNER-'.++$this->serial,
             'jenis_servis' => 'bengkel', 'keluhan' => 'Uji owner', 'status_servis' => $status, 'status_pembayaran' => 'sudah_dibayar', 'total_biaya' => 100000,
             'tanggal_servis' => $date, 'created_at' => $date], $extra));
     }
@@ -51,6 +51,37 @@ class OwnerReportTest extends TestCase
         return new OwnerReportFilter(Request::create('/', 'GET', array_merge(['period' => 'month'], $extra)));
     }
 
+    public function test_unknown_and_demo_orders_never_become_operational_revenue(): void
+    {
+        $unknown = $this->order(extra: ['data_origin' => 'unknown']);
+        $demo = $this->order(extra: ['data_origin' => 'demo']);
+        $this->paid($unknown);
+        $this->paid($demo);
+        $service = app(OwnerReportService::class);
+        $this->assertSame(0.0, $service->summary('pendapatan', $this->filter())['Total Pendapatan']);
+        $unknown->forceFill(['data_origin' => 'operational'])->save();
+        $this->assertSame(100000.0, $service->summary('pendapatan', $this->filter())['Total Pendapatan']);
+    }
+
+    public function test_public_counts_and_popularity_use_confirmed_operational_sources(): void
+    {
+        $this->get('/')->assertViewHas('completedCount', 0);
+        $demo = $this->order(extra: ['data_origin' => 'demo']);
+        $this->paid($demo);
+        $this->get('/')->assertViewHas('completedCount', 0);
+        $order = $this->order();
+        $this->paid($order);
+        $this->get('/')->assertViewHas('completedCount', 1);
+        $id = DB::table('layanan')->insertGetId(['nama_layanan' => 'Servis Terukur', 'harga' => 100000,
+            'kategori' => 'servis', 'jenis_kendaraan' => 'mobil', 'status' => 'aktif'], 'id_layanan');
+        DB::table('detail_servis')->insert(['id_servis' => $order->id_servis, 'id_layanan' => $id,
+            'jumlah' => 1, 'harga_satuan' => 100000, 'subtotal' => 100000]);
+        $dashboard = app(\App\Services\CustomerDashboardData::class);
+        $this->assertTrue($dashboard->hasPopularServices());
+        DB::table('pembayaran')->where('id_servis', $order->id_servis)->update(['is_simulation' => true]);
+        $this->assertFalse($dashboard->hasPopularServices());
+    }
+
     public static function deniedRoles(): array
     {
         return [[1], [2], [3]];
@@ -59,7 +90,7 @@ class OwnerReportTest extends TestCase
     #[DataProvider('deniedRoles')]
     public function test_other_roles_cannot_access_any_owner_route(int $role): void
     {
-        $this->actingAs(User::factory()->create(['level' => $role]));
+        $this->actingAs(User::factory()->create(['data_origin' => 'operational', 'level' => $role]));
         $this->get('/dashboard/pemilik')->assertForbidden();
         foreach (array_keys(OwnerReportService::TITLES) as $type) {
             $this->get('/dashboard/pemilik/laporan/'.$type)->assertForbidden();
@@ -128,8 +159,8 @@ class OwnerReportTest extends TestCase
 
     public function test_customer_roster_activity_new_customers_and_per_customer_totals(): void
     {
-        User::factory()->create(['level' => 1, 'created_at' => '2025-01-01']);
-        User::factory()->create(['level' => 1, 'created_at' => '2026-10-05']);
+        User::factory()->create(['data_origin' => 'operational', 'level' => 1, 'created_at' => '2025-01-01']);
+        User::factory()->create(['data_origin' => 'operational', 'level' => 1, 'created_at' => '2026-10-05']);
         $this->paid($this->order());
         $this->order('menunggu');
         $this->order(date: '2026-08-01');
@@ -321,7 +352,7 @@ class OwnerReportTest extends TestCase
     {
         $order = $this->order();
         $mechanics = User::factory()->count(2)->create(['level' => 2]);
-        $admin = User::factory()->create(['level' => 3]);
+        $admin = User::factory()->create(['data_origin' => 'operational', 'level' => 3]);
         foreach ($mechanics as $mechanic) {
             DB::table('penugasan_mekanik')->insert(['id_servis' => $order->id_servis, 'id_mekanik' => $mechanic->id_user, 'id_admin' => $admin->id_user, 'status' => 'ditugaskan']);
         }

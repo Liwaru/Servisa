@@ -30,7 +30,7 @@
             @endforeach
         </nav>
         <div class="d-sidebar-bottom">
-            <div class="d-help"><x-dashboard-icon name="headphones" /><h2>Butuh Bantuan?</h2><p>Tim kami siap membantu<br>Anda 24/7</p><a href="https://wa.me/6282388486205" target="_blank" rel="noopener noreferrer">Hubungi Kami <x-dashboard-icon name="arrow-right" /></a></div>
+            <div class="d-help"><x-dashboard-icon name="headphones" /><h2>Butuh Bantuan?</h2><p>Hubungi tim kami untuk<br>informasi layanan</p><a href="https://wa.me/6282388486205" target="_blank" rel="noopener noreferrer">Hubungi Kami <x-dashboard-icon name="arrow-right" /></a></div>
             <p class="d-copyright">© {{ date('Y') }} Servisa<br>All rights reserved.</p>
         </div>
     </aside>
@@ -48,7 +48,8 @@
                 </details>
             </div>
         </header>
-        <main id="dashboard-content" tabindex="-1">@yield('content')</main>
+        <main id="dashboard-content" tabindex="-1">@if(auth()->user()->data_origin !== 'operational')<p class="d-panel" role="status">Data demonstrasi atau asal belum diverifikasi. Aktivitas pada akun ini belum dihitung sebagai statistik operasional.</p>@endif
+@yield('content')</main>
     </div>
 </div>
 </body>

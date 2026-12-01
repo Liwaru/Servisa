@@ -43,6 +43,13 @@ class CustomerBookingTest extends TestCase
         return $this->actingAs($this->customer)->from('/dashboard/pelanggan/pesan-servis')->post('/dashboard/pelanggan/pesan-servis', $this->payload($overrides));
     }
 
+    public function test_call_requires_explicit_location_confirmation(): void
+    {
+        $this->submit(['jenis_servis' => 'panggilan', 'latitude' => 1.13, 'longitude' => 104.055,
+            'alamat_lokasi' => 'Alamat simulasi'])->assertSessionHasErrors('location_confirmed');
+        $this->assertDatabaseCount('servis', 0);
+    }
+
     public function test_page_scopes_vehicles_and_preserves_validation_state(): void
     {
         $other = User::factory()->create(['level' => 1]);
@@ -85,7 +92,7 @@ class CustomerBookingTest extends TestCase
 
     public function test_home_service_fee_address_and_timezone(): void
     {
-        $this->submit(['jenis_servis' => 'panggilan', 'alamat_lokasi' => 'Alamat pesanan berbeda', 'latitude' => config('servisa.workshop.latitude'), 'longitude' => config('servisa.workshop.longitude')])->assertSessionHasNoErrors();
+        $this->submit(['jenis_servis' => 'panggilan', 'location_confirmed' => '1', 'alamat_lokasi' => 'Alamat pesanan berbeda', 'latitude' => config('servisa.workshop.latitude'), 'longitude' => config('servisa.workshop.longitude')])->assertSessionHasNoErrors();
         $order = Servis::sole();
         $this->assertSame('170000.25', $order->total_biaya);
         $this->assertSame('20000.00', $order->biaya_panggilan);

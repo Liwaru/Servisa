@@ -20,6 +20,7 @@
 <main id="mechanic-content" class="m-main" tabindex="-1">
     @if(session('success'))<p class="orders-feedback" role="status">{{ session('success') }}</p>@endif
     @if($errors->any())<div class="m-error" role="alert"><strong>Tindakan belum berhasil</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
-    @yield('content')
+    @if(auth()->user()->data_origin !== 'operational')<p class="d-panel" role="status">Data demonstrasi atau asal belum diverifikasi. Aktivitas pada akun ini belum dihitung sebagai statistik operasional.</p>@endif
+@yield('content')
 </main>
 </body></html>

@@ -16,13 +16,13 @@ class OwnerReportService
     private function serviceBase(): Builder
     {
         return DB::table('servis as s')->join('users as u', 'u.id_user', '=', 's.id_pelanggan')
-            ->join('kendaraan as k', 'k.id_kendaraan', '=', 's.id_kendaraan')->where('u.level', 1);
+            ->join('kendaraan as k', 'k.id_kendaraan', '=', 's.id_kendaraan')->where('u.level', 1)->where('u.data_origin', 'operational')->where('s.data_origin', 'operational');
     }
 
     private function revenueBase(): Builder
     {
         return $this->serviceBase()->join('pembayaran as p', 'p.id_servis', '=', 's.id_servis')
-            ->where('p.status', 'berhasil')->where('s.status_pembayaran', 'sudah_dibayar')
+            ->whereIn('p.metode', ['cash', 'midtrans'])->where('p.status', 'berhasil')->where('s.status_pembayaran', 'sudah_dibayar')
             ->where('s.status_servis', '!=', 'dibatalkan')->where('p.is_simulation', false)
             ->whereNotNull('p.tanggal_bayar')->where('p.jumlah', '>', 0)
             ->where(fn ($q) => $q->where(fn ($legacy) => $legacy->whereNull('p.midtrans_order_id')->where('p.metode', '!=', 'midtrans'))
@@ -45,7 +45,7 @@ class OwnerReportService
     public function base(string $type, OwnerReportFilter $filter): Builder
     {
         if ($type === 'pelanggan') {
-            $query = DB::table('users as u')->where('u.level', 1)
+            $query = DB::table('users as u')->where('u.level', 1)->where('u.data_origin', 'operational')
                 ->where('u.created_at', '<', $filter->end->addDay()->startOfDay()->utc()->format('Y-m-d H:i:s'));
 
             return $this->search($query, ['u.nama_lengkap', 'u.username', 'u.no_hp', 'u.email'], $filter->search);
@@ -79,7 +79,7 @@ class OwnerReportService
     {
         $q = $this->base($type, $f);
         if ($type === 'pelanggan') {
-            $services = $f->scope(DB::table('servis as s'), DB::raw(self::SERVICE_DATE))->selectRaw('s.id_pelanggan, COUNT(*) service_count, MAX('.self::SERVICE_DATE.') last_service')->groupBy('s.id_pelanggan');
+            $services = $f->scope(DB::table('servis as s')->where('s.data_origin', 'operational'), DB::raw(self::SERVICE_DATE))->selectRaw('s.id_pelanggan, COUNT(*) service_count, MAX('.self::SERVICE_DATE.') last_service')->groupBy('s.id_pelanggan');
             $paid = $f->scope($this->revenueBase(), 'p.tanggal_bayar')->selectRaw('s.id_pelanggan, SUM(p.jumlah) paid_total')->groupBy('s.id_pelanggan');
             $vehicles = DB::table('kendaraan')->selectRaw('id_pelanggan, COUNT(*) vehicle_count')->groupBy('id_pelanggan');
 

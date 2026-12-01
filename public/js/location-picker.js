@@ -1,5 +1,5 @@
 export class LocationSelection {
-    constructor({ request, onChange, delay = 1000, schedule = setTimeout, cancel = clearTimeout }) {
+    constructor({ request, onChange, delay = 1000, schedule = (...args) => globalThis.setTimeout(...args), cancel = timer => globalThis.clearTimeout(timer) }) {
         Object.assign(this, { request, onChange, delay, schedule, cancel });
         this.cache = new Map(); this.version = 0;
         this.state = { latitude: '', longitude: '', address: '', quote: null, pending: false, valid: false, message: '' };
@@ -33,7 +33,12 @@ export class LocationSelection {
 export function geolocate(geolocation, onPoint, onError) {
     if (!geolocation) { onError('Lokasi otomatis tidak tersedia. Pilih titik secara manual pada peta.'); return; }
     geolocation.getCurrentPosition(position => onPoint(position.coords.latitude, position.coords.longitude), error => {
-        onError(error.code === 1 ? 'Izin lokasi ditolak. Pilih titik secara manual pada peta.' : 'Lokasi otomatis gagal ditemukan. Pilih titik secara manual pada peta.');
+        const messages = {
+            1: 'Akses lokasi belum diizinkan. Kamu tetap bisa menentukan lokasi secara manual melalui peta. Untuk mencoba kembali, buka izin lokasi di pengaturan situs browser.',
+            2: 'Lokasi perangkat tidak tersedia. Pilih lokasi secara manual melalui peta.',
+            3: 'Pencarian lokasi terlalu lama. Coba kembali atau pilih lokasi secara manual melalui peta.',
+        };
+        onError(messages[error.code] || 'Lokasi otomatis gagal ditemukan. Pilih titik secara manual pada peta.');
     }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
 }
 
@@ -52,7 +57,11 @@ export async function initializePicker(root, createMap) {
     const save = root.querySelector('[data-save-primary]'), saveStatus = root.querySelector('[data-save-status]');
     const token = root.closest('form').querySelector('[name="_token"]').value;
     const money = amount => 'Rp ' + new Intl.NumberFormat('id-ID').format(amount);
-    let map, mapPromise, initialized = false;
+    let map, mapPromise, initialized = false, confirmed = false, gpsPending = false;
+    const confirmation = root.querySelector('[data-confirm-location]');
+    const confirmationInput = root.querySelector('[data-location-confirmed]');
+    const invalidate = () => { confirmed = false; if (confirmationInput) confirmationInput.value = ''; };
+    const selectPoint = (latitude, longitude, options = {}) => { invalidate(); selection.select(latitude, longitude, options); };
     const notify = () => root.dispatchEvent(new CustomEvent('location:change', { bubbles: true }));
     const api = async (url, values, method = 'POST') => {
         const response = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token }, body: JSON.stringify(values) });
@@ -64,17 +73,18 @@ export async function initializePicker(root, createMap) {
         request: point => api(root.dataset.previewUrl, point),
         onChange: state => {
             lat.value = state.latitude; lon.value = state.longitude; address.value = state.address;
-            root.dataset.valid = String(state.valid && root.dataset.mustSave !== 'true');
+            root.dataset.valid = String(state.valid && confirmed && root.dataset.mustSave !== 'true');
             root.dataset.fee = state.quote?.biaya_panggilan ?? '';
             root.dataset.distance = state.quote?.jarak_km ?? '';
             status.textContent = state.message;
             quote.textContent = state.quote ? `Jarak: ${state.quote.jarak_km.toLocaleString('id-ID')} km · Biaya Panggilan: ${money(state.quote.biaya_panggilan)}` : '';
-            save.disabled = !state.valid;
+            save.disabled = !state.valid || !confirmed;
+            if (confirmation) { confirmation.disabled = !state.valid; confirmation.textContent = confirmed ? 'Lokasi Dikonfirmasi' : 'Konfirmasi Lokasi Ini'; }
             notify();
         },
     });
     async function ensureMap() {
-        if (!mapPromise) mapPromise = createMap(root, config, false, (latitude, longitude) => selection.select(latitude, longitude))
+        if (!mapPromise) mapPromise = createMap(root, config, false, (latitude, longitude) => selectPoint(latitude, longitude))
             .then(instance => { map = instance; return instance; })
             .catch(() => { root.querySelector('[data-map-message]').textContent = 'Peta gagal dimuat. Coba muat ulang atau gunakan lokasi otomatis. Datang ke Bengkel tetap tersedia.'; return null; });
         await mapPromise; map?.refresh();
@@ -85,7 +95,7 @@ export async function initializePicker(root, createMap) {
             initialized = true;
             if (lat.value !== '' && lon.value !== '') {
                 map?.setPoint(Number(lat.value), Number(lon.value));
-                selection.select(Number(lat.value), Number(lon.value), { address: address.value, geocode: false });
+                selectPoint(Number(lat.value), Number(lon.value), { address: address.value, geocode: false });
             }
         }
     }
@@ -96,16 +106,56 @@ export async function initializePicker(root, createMap) {
         lat.value = config.primary.latitude; lon.value = config.primary.longitude;
         detail.value = config.primary.detail_alamat || '';
         map?.setPoint(Number(lat.value), Number(lon.value));
-        selection.select(Number(lat.value), Number(lon.value), { address: config.primary.alamat || '', geocode: false });
+        selectPoint(Number(lat.value), Number(lon.value), { address: config.primary.alamat || '', geocode: false });
     });
-    root.querySelector('[data-geolocate]').addEventListener('click', () => {
-        geolocate(navigator.geolocation, (latitude, longitude) => {
-            map?.setPoint(latitude, longitude); selection.select(latitude, longitude);
-        }, message => { status.textContent = message; });
-    });
-    address.addEventListener('input', () => selection.setAddress(address.value));
-    save.addEventListener('click', async () => {
+    confirmation?.addEventListener('click', () => {
         if (!selection.state.valid) return;
+        confirmed = true;
+        if (confirmationInput) confirmationInput.value = '1';
+        selection.emit();
+    });
+    root.querySelector('[data-manual-location]')?.addEventListener('click', async () => {
+        root.querySelector('[data-gps-consent]').hidden = true;
+        await open();
+        root.querySelector('[data-map]').focus();
+    });
+    const gps = root.querySelector('[data-geolocate]');
+    const explanation = root.querySelector('[data-gps-consent]');
+    gps.addEventListener('click', async () => {
+        await open();
+        explanation.hidden = false;
+    });
+    root.querySelector('[data-gps-request]')?.addEventListener('click', async () => {
+        if (gpsPending) return;
+        if (!globalThis.isSecureContext) {
+            status.textContent = 'GPS memerlukan HTTPS atau localhost. Kamu tetap bisa memilih lokasi pada peta.';
+            return;
+        }
+        const selectionVersion = selection.version;
+        gpsPending = true;
+        const requestButton = root.querySelector('[data-gps-request]');
+        requestButton.disabled = true;
+        status.textContent = 'Menunggu izin dan mencari lokasi perangkat...';
+        const done = () => { gpsPending = false; requestButton.disabled = false; };
+        geolocate(navigator.geolocation, (latitude, longitude) => {
+            done();
+            if (selectionVersion !== selection.version) return;
+            explanation.hidden = true;
+            map?.setPoint(latitude, longitude);
+            // Preview only after the customer approves sending this point.
+            invalidate();
+            selection.cancel(selection.timer); selection.version++;
+            selection.state = { latitude, longitude, address: '', quote: null, pending: false, valid: false, message: 'Periksa posisi pin. Tekan Periksa Jarak untuk mengirim lokasi terpilih dan menghitung biaya.' };
+            selection.emit();
+        }, message => { done(); status.textContent = message; });
+    });
+    root.querySelector('[data-preview-location]')?.addEventListener('click', () => {
+        if (lat.value !== '' && lon.value !== '') selectPoint(Number(lat.value), Number(lon.value), { address: address.value });
+        else status.textContent = 'Pilih titik di peta atau gunakan lokasi perangkat terlebih dahulu.';
+    });
+    address.addEventListener('input', () => { invalidate(); selection.setAddress(address.value); });
+    save.addEventListener('click', async () => {
+        if (!selection.state.valid || !confirmed) return;
         save.disabled = true;
         try {
             const data = await api(root.dataset.saveUrl, { latitude: lat.value, longitude: lon.value, alamat: address.value, detail_alamat: detail.value }, 'PATCH');

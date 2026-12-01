@@ -16,17 +16,17 @@ class CustomerDashboardTest extends TestCase
     {
         $this->get('/dashboard')->assertRedirect('/login');
         foreach ([2, 3, 4] as $level) {
-            $this->actingAs(User::factory()->create(['level' => $level]))->get('/dashboard')->assertForbidden();
+            $this->actingAs(User::factory()->create(['data_origin' => 'operational', 'level' => $level]))->get('/dashboard')->assertForbidden();
         }
     }
 
     public function test_customer_dashboard_uses_signed_in_user_and_complete_reference_sections(): void
     {
-        $user = User::factory()->create(['username' => 'pelanggan_uji', 'level' => 1]);
+        $user = User::factory()->create(['data_origin' => 'operational', 'username' => 'pelanggan_uji', 'level' => 1]);
         foreach (['/dashboard', '/dashboard/pelanggan'] as $path) {
             $response = $this->actingAs($user)->get($path)->assertOk()
                 ->assertSee('Halo, pelanggan_uji!')->assertSee('Pesanan Aktif')->assertSee('Kendaraan Saya')
-                ->assertSee('Layanan Populer')->assertSee('Riwayat Servis Terakhir')->assertSee('Notifikasi Terbaru')
+                ->assertSee('Layanan Tersedia')->assertSee('Riwayat Servis Terakhir')->assertSee('Notifikasi Terbaru')
                 ->assertDontSee('data contoh')->assertSee('lucide-car-front')->assertSee('Belum Ada Kendaraan')
                 ->assertSee('images/Wrench.json')->assertSee('page-loading');
             $this->assertSame(1, substr_count($response->getContent(), 'id="servisa-loader-overlay"'));
@@ -39,7 +39,7 @@ class CustomerDashboardTest extends TestCase
         DB::table('layanan')->insert([
             'nama_layanan' => 'Ganti Oli Motor', 'kategori' => 'servis', 'jenis_kendaraan' => 'motor', 'harga' => 15000, 'status' => 'aktif',
         ]);
-        $this->actingAs(User::factory()->create(['level' => 1]));
+        $this->actingAs(User::factory()->create(['data_origin' => 'operational', 'level' => 1]));
         foreach (['pesan-servis', 'pesanan', 'kendaraan', 'pembayaran', 'riwayat', 'notifikasi', 'profil'] as $section) {
             $this->get('/dashboard/pelanggan/'.$section)->assertOk();
         }
@@ -53,7 +53,7 @@ class CustomerDashboardTest extends TestCase
             $this->get($path)->assertOk();
         }
         foreach ([2 => 'mekanik', 3 => 'admin', 4 => 'pemilik'] as $level => $role) {
-            $this->actingAs(User::factory()->create(['level' => $level]))->get('/dashboard/'.$role)->assertOk();
+            $this->actingAs(User::factory()->create(['data_origin' => 'operational', 'level' => $level]))->get('/dashboard/'.$role)->assertOk();
         }
     }
 
@@ -66,7 +66,7 @@ class CustomerDashboardTest extends TestCase
         $this->assertStringContainsString('dashboard-hero-banner.png', $heroCss);
         $this->assertStringNotContainsString('dark-workshop-bg.png', $heroCss);
         $this->assertStringNotContainsString('car-hero.png', $heroCss);
-        $data = app(CustomerDashboardData::class)->get(User::factory()->create(['level' => 1]));
+        $data = app(CustomerDashboardData::class)->get(User::factory()->create(['data_origin' => 'operational', 'level' => 1]));
         $icons = array_merge(array_column($data['navigation'], 1), array_column($data['stats'], 'icon'), array_column($data['services'], 'icon'), array_column($data['steps'], 0), array_column($data['notifications'], 'icon'));
         foreach ($icons as $icon) {
             $this->assertFileExists(resource_path('icons/lucide/'.$icon.'.svg'));
@@ -75,7 +75,7 @@ class CustomerDashboardTest extends TestCase
 
     public function test_how_it_works_is_a_single_accessible_modal_not_a_landing_link(): void
     {
-        $response = $this->actingAs(User::factory()->create(['level' => 1]))->get('/dashboard')->assertOk();
+        $response = $this->actingAs(User::factory()->create(['data_origin' => 'operational', 'level' => 1]))->get('/dashboard')->assertOk();
         $html = $response->getContent();
         $this->assertStringContainsString('type="button" class="d-how"', $html);
         $this->assertStringNotContainsString('class="d-how" href=', $html);

@@ -31,7 +31,7 @@ class CustomerDashboardDatabaseTest extends TestCase
 
     private function order(User $user, int $vehicle, string $code, string $status, ?string $date = '2026-09-09 04:00:00'): int
     {
-        return DB::table('servis')->insertGetId([
+        return DB::table('servis')->insertGetId(['data_origin' => 'operational',
             'kode_servis' => $code, 'id_pelanggan' => $user->id_user, 'id_kendaraan' => $vehicle,
             'jenis_servis' => 'panggilan', 'keluhan' => 'Keluhan '.$code, 'tanggal_servis' => $date,
             'alamat_lokasi' => 'Alamat '.$code, 'status_servis' => $status, 'total_biaya' => 123456,
@@ -68,8 +68,8 @@ class CustomerDashboardDatabaseTest extends TestCase
 
     public function test_customer_scoping_real_aggregates_history_and_notifications(): void
     {
-        $owner = User::factory()->create(['username' => 'pemilik_data', 'level' => 1]);
-        $other = User::factory()->create(['level' => 1]);
+        $owner = User::factory()->create(['data_origin' => 'operational', 'username' => 'pemilik_data', 'level' => 1]);
+        $other = User::factory()->create(['data_origin' => 'operational', 'level' => 1]);
         $vehicle = $this->vehicle($owner);
         $this->vehicle($owner, 'BP 2000 OWN');
         $foreign = $this->vehicle($other, 'BP 9999 SECRET');
@@ -106,8 +106,8 @@ class CustomerDashboardDatabaseTest extends TestCase
 
     public function test_empty_customer_never_receives_another_customers_data(): void
     {
-        $owner = User::factory()->create(['level' => 1]);
-        $other = User::factory()->create(['level' => 1]);
+        $owner = User::factory()->create(['data_origin' => 'operational', 'level' => 1]);
+        $other = User::factory()->create(['data_origin' => 'operational', 'level' => 1]);
         $id = $this->order($other, $this->vehicle($other, 'BP 8888 PRIVATE'), 'PRIVATE-ONLY', 'selesai');
         $this->payment($id, 'berhasil', 500000, '2026-09-09 04:00:00');
         $this->event($id, $other, 'selesai');
@@ -130,7 +130,7 @@ class CustomerDashboardDatabaseTest extends TestCase
     #[DataProvider('timelineCases')]
     public function test_timeline_follows_each_real_active_status(string $status, int $step): void
     {
-        $user = User::factory()->create(['level' => 1]);
+        $user = User::factory()->create(['data_origin' => 'operational', 'level' => 1]);
         $id = $this->order($user, $this->vehicle($user), 'TIMELINE', $status);
         $this->event($id, $user, 'menunggu', '2026-09-09 03:00:00');
         if ($step > 1) {
@@ -154,7 +154,7 @@ class CustomerDashboardDatabaseTest extends TestCase
 
     public function test_latest_vehicles_catalog_limits_and_service_title_are_database_driven(): void
     {
-        $user = User::factory()->create(['level' => 1]);
+        $user = User::factory()->create(['data_origin' => 'operational', 'level' => 1]);
         $old = $this->vehicle($user, 'BP 1001 OLD');
         $this->vehicle($user, 'BP 1002 NEW');
         $this->vehicle($user, 'BP 1003 NEW');
@@ -172,7 +172,7 @@ class CustomerDashboardDatabaseTest extends TestCase
 
     public function test_successful_payment_events_are_merged_by_time(): void
     {
-        $user = User::factory()->create(['level' => 1]);
+        $user = User::factory()->create(['data_origin' => 'operational', 'level' => 1]);
         $id = $this->order($user, $this->vehicle($user), 'PAID', 'selesai');
         $this->event($id, $user, 'selesai', '2026-09-09 04:00:00');
         $this->payment($id, 'berhasil', 123456, '2026-09-09 04:59:00');
@@ -184,7 +184,7 @@ class CustomerDashboardDatabaseTest extends TestCase
 
     public function test_nullable_schedule_and_workshop_address_are_safe(): void
     {
-        $user = User::factory()->create(['level' => 1]);
+        $user = User::factory()->create(['data_origin' => 'operational', 'level' => 1]);
         $id = $this->order($user, $this->vehicle($user), 'UNSCHEDULED', 'menunggu', null);
         DB::table('servis')->where('id_servis', $id)->update(['jenis_servis' => 'bengkel', 'alamat_lokasi' => null]);
         $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee('Servisa Workshop')
@@ -202,7 +202,7 @@ class CustomerDashboardDatabaseTest extends TestCase
 
     public function test_html_updates_after_database_values_change_in_the_same_account(): void
     {
-        $user = User::factory()->create(['level' => 1]);
+        $user = User::factory()->create(['data_origin' => 'operational', 'level' => 1]);
         $this->actingAs($user);
         $statPath = '//article[@class="d-stat"]//strong';
         $empty = $this->get('/dashboard')->assertOk();
@@ -213,8 +213,8 @@ class CustomerDashboardDatabaseTest extends TestCase
         $id = $this->order($user, $vehicle, 'AUDIT-AWAL', 'menunggu', '2026-09-10 01:00:00');
         $this->detail($id, 'Layanan Audit Awal');
         $this->payment($id, 'menunggu', 287500);
-        $mechanic = User::factory()->create(['level' => 2, 'username' => 'teknisi_audit_awal']);
-        $admin = User::factory()->create(['level' => 3]);
+        $mechanic = User::factory()->create(['data_origin' => 'operational', 'level' => 2, 'username' => 'teknisi_audit_awal']);
+        $admin = User::factory()->create(['data_origin' => 'operational', 'level' => 3]);
         DB::table('penugasan_mekanik')->insert([
             'id_servis' => $id, 'id_mekanik' => $mechanic->id_user, 'id_admin' => $admin->id_user,
             'tanggal_ditugaskan' => now(), 'status' => 'ditugaskan',
@@ -259,8 +259,8 @@ class CustomerDashboardDatabaseTest extends TestCase
 
     public function test_sidebar_badge_counts_unread_persisted_notifications(): void
     {
-        $user = User::factory()->create(['level' => 1]);
-        $other = User::factory()->create(['level' => 1]);
+        $user = User::factory()->create(['data_origin' => 'operational', 'level' => 1]);
+        $other = User::factory()->create(['data_origin' => 'operational', 'level' => 1]);
         $foreign = $this->order($other, $this->vehicle($other, 'BP 9998 PRIVATE'), 'PRIVATE-BADGE', 'menunggu');
         $this->event($foreign, $other, 'menunggu');
         $id = $this->order($user, $this->vehicle($user), 'BADGE-TEST', 'menunggu');
@@ -285,7 +285,7 @@ class CustomerDashboardDatabaseTest extends TestCase
 
     public function test_query_count_is_bounded_when_history_grows(): void
     {
-        $user = User::factory()->create(['level' => 1]);
+        $user = User::factory()->create(['data_origin' => 'operational', 'level' => 1]);
         $vehicle = $this->vehicle($user);
         $id = $this->order($user, $vehicle, 'ACTIVE', 'pemeriksaan');
         $this->detail($id, 'Pemeriksaan DB');

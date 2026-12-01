@@ -21,10 +21,10 @@ class DatabaseSeeder extends Seeder
             ['username' => 'admin', 'no_hp' => '082388486207', 'level' => 3],
             ['username' => 'pemilik', 'no_hp' => '082388486208', 'level' => 4],
         ] as $account) {
-            User::firstOrCreate(
+            User::unguarded(fn () => User::firstOrCreate(
                 ['username' => $account['username']],
-                $account + ['password' => $account['username'], 'status_akun' => 'aktif'],
-            );
+                $account + ['data_origin' => 'demo', 'password' => $account['username'], 'status_akun' => 'aktif'],
+            ));
         }
 
         $this->call(ServisaCatalogSeeder::class);

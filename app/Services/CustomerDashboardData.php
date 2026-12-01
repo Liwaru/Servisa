@@ -43,6 +43,7 @@ class CustomerDashboardData
             ],
             'vehicles' => $this->getVehicles($user),
             'services' => $this->getPopularServices(),
+            'servicesTitle' => $this->hasPopularServices() ? 'Layanan Populer' : 'Layanan Tersedia',
             'serviceHistory' => $this->getRecentHistory($user),
             'notifications' => $this->getNotifications($user),
             'unreadCount' => app(CustomerNotificationService::class)->unreadCount($user),
@@ -57,7 +58,7 @@ class CustomerDashboardData
         $next = $user->servis()->active()->where('tanggal_servis', '>=', now())
             ->orderBy('tanggal_servis')->orderBy('id_servis')->first();
         $paid = Pembayaran::whereHas('servis', fn ($q) => $q->where('id_pelanggan', $user->id_user))
-            ->where('status', 'berhasil')->sum('jumlah');
+            ->where('status', 'berhasil')->where('is_simulation', false)->whereHas('servis', fn ($q) => $q->where('data_origin', 'operational')->whereHas('pelanggan', fn ($customer) => $customer->where('data_origin', 'operational')))->sum('jumlah');
 
         return [
             ['icon' => 'wrench', 'label' => 'Servis Aktif', 'value' => (string) $active, 'caption' => $active ? 'Sedang berlangsung' : 'Tidak ada servis aktif'],
@@ -109,9 +110,31 @@ class CustomerDashboardData
             ])->all();
     }
 
+    private function popularity()
+    {
+        return \Illuminate\Support\Facades\DB::table('detail_servis as d')
+            ->join('servis as s', 's.id_servis', '=', 'd.id_servis')
+            ->join('users as u', 'u.id_user', '=', 's.id_pelanggan')
+            ->join('pembayaran as p', 'p.id_servis', '=', 's.id_servis')
+            ->where('p.status', 'berhasil')->where('p.is_simulation', false)
+            ->where('s.data_origin', 'operational')->where('u.data_origin', 'operational')
+            ->where('s.status_servis', 'selesai')->whereNotNull('d.id_layanan')
+            ->selectRaw('d.id_layanan, SUM(d.jumlah) usage_count')->groupBy('d.id_layanan');
+    }
+
+    public function hasPopularServices(): bool
+    {
+        return Layanan::where('status', 'aktif')->whereIn('id_layanan', $this->popularity()->select('d.id_layanan'))->exists();
+    }
+
     public function getPopularServices(): array
     {
-        return Layanan::where('status', 'aktif')->orderBy('id_layanan')->limit(6)->get()
+        $query = Layanan::where('status', 'aktif')->leftJoinSub($this->popularity(), 'popularity', 'popularity.id_layanan', '=', 'layanan.id_layanan');
+        if ($this->hasPopularServices()) {
+            $query->where('usage_count', '>', 0);
+        }
+
+        return $query->orderByDesc('usage_count')->orderBy('layanan.id_layanan')->limit(6)->get(['layanan.*'])
             ->map(fn ($service) => ['slug' => (string) $service->id_layanan, 'icon' => $this->serviceIcon($service->nama_layanan), 'name' => $service->nama_layanan])->all();
     }
 

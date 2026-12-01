@@ -67,6 +67,7 @@ class ServisBookingService
             // A unique database index also protects concurrent inserts.
             $order = new Servis;
             $order->forceFill([
+                'data_origin' => in_array($user->data_origin, ['demo', 'test', 'operational'], true) ? $user->data_origin : 'unknown',
                 'kode_servis' => $code, 'id_pelanggan' => $user->id_user, 'id_kendaraan' => $vehicle->id_kendaraan,
                 'jenis_servis' => $input['jenis_servis'], 'keluhan' => $input['keluhan'],
                 'tanggal_servis' => $date->setTimezone(config('app.timezone')),

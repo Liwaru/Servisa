@@ -39,7 +39,7 @@ class MechanicCallTest extends TestCase
 
     private function payload(array $changes = []): array
     {
-        return array_replace(['id_kendaraan' => $this->vehicle, 'layanan' => [$this->service], 'jenis_servis' => 'panggilan', 'tanggal_servis' => now('Asia/Jakarta')->addDay()->format('Y-m-d\TH:i'), 'alamat_lokasi' => 'Alamat dari pin Batam', 'detail_alamat' => 'Pagar hitam di samping toko', 'keluhan' => 'Mesin sulit menyala'], $this->point(), $changes);
+        return array_replace(['id_kendaraan' => $this->vehicle, 'layanan' => [$this->service], 'jenis_servis' => 'panggilan', 'location_confirmed' => '1', 'tanggal_servis' => now('Asia/Jakarta')->addDay()->format('Y-m-d\TH:i'), 'alamat_lokasi' => 'Alamat dari pin Batam', 'detail_alamat' => 'Pagar hitam di samping toko', 'keluhan' => 'Mesin sulit menyala'], $this->point(), $changes);
     }
 
     private function book(array $changes = [])

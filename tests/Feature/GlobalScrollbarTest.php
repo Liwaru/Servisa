@@ -6,6 +6,7 @@ use Tests\TestCase;
 
 class GlobalScrollbarTest extends TestCase
 {
+    use \Illuminate\Foundation\Testing\RefreshDatabase;
     public function test_shared_styles_hide_scrollbars_without_disabling_scroll_or_focus(): void
     {
         foreach (['/', '/login', '/register'] as $path) {

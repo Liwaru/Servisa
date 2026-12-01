@@ -40,7 +40,7 @@ test('geolocation success selects pin; denied and unsupported explain manual fal
     let point, message;
     geolocate({getCurrentPosition(success){success({coords:{latitude:1.13,longitude:104.055}});}},(...coords)=>point=coords,()=>{});
     assert.deepEqual(point,[1.13,104.055]);
-    geolocate({getCurrentPosition(success,error){error({code:1});}},()=>{},text=>message=text); assert.match(message,/Izin lokasi ditolak/);
+    geolocate({getCurrentPosition(success,error){error({code:1});}},()=>{},text=>message=text); assert.match(message,/Akses lokasi belum diizinkan/);
     geolocate(null,()=>{},text=>message=text); assert.match(message,/manual/);
 });
 test('workshop hides and disables map fields; mechanic call shows and enables them', () => {
@@ -69,5 +69,21 @@ test('editable map enables wheel, controls, touch, pan and keyboard while readon
     for (const readonly of [false,true]) {
         const ui=fakeMap(); createLeafletMap(ui.L,ui.root,{workshop:{latitude:1.13,longitude:104.055},tileUrl:'tiles'},readonly,()=>{});
         for (const option of ['scrollWheelZoom','dragging','zoomControl','doubleClickZoom','touchZoom','boxZoom','keyboard']) assert.equal(ui.options()[option],!readonly,option);
+    }
+});
+
+
+test('default timers preserve the browser global receiver', () => {
+    const originalSchedule = globalThis.setTimeout;
+    const originalCancel = globalThis.clearTimeout;
+    try {
+        globalThis.setTimeout = function () { assert.equal(this, globalThis); return 1; };
+        globalThis.clearTimeout = function () { assert.equal(this, globalThis); };
+        const selection = new LocationSelection({ request: async () => ({}), onChange() {} });
+        selection.select(1.13, 104.055);
+        selection.select(1.14, 104.056);
+    } finally {
+        globalThis.setTimeout = originalSchedule;
+        globalThis.clearTimeout = originalCancel;
     }
 });

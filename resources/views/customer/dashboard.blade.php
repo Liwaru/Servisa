@@ -36,7 +36,7 @@
         <a class="d-add-vehicle" href="{{ route('dashboard.pelanggan.section', 'kendaraan') }}"><x-dashboard-icon name="plus" />Tambah Kendaraan</a>
     </section>
     <section class="d-panel d-services">
-        <header class="d-panel-heading"><h2>Layanan Populer</h2><a href="{{ route('dashboard.pelanggan.section', 'pesan-servis') }}">Lihat Semua <x-dashboard-icon name="arrow-right" /></a></header>
+        <header class="d-panel-heading"><h2>{{ $servicesTitle }}</h2><a href="{{ route('dashboard.pelanggan.section', 'pesan-servis') }}">Lihat Semua <x-dashboard-icon name="arrow-right" /></a></header>
         <div class="d-service-grid">@forelse($services as $service)<a class="d-service" href="{{ route('dashboard.pelanggan.section', ['section' => 'pesan-servis', 'layanan' => $service['slug']]) }}"><x-dashboard-icon :name="$service['icon']" /><span>{{ $service['name'] }}</span></a>@empty<div class="d-empty"><p>Belum ada layanan tersedia.</p></div>@endforelse</div>
     </section>
     <section class="d-routine"><x-dashboard-icon class="d-routine-art" name="calendar-cog" /><h2>Jadwalkan Servis<br>Rutin Sekarang</h2><p>Rawat kendaraan, jaga performa,<br>perjalanan selalu aman.</p><a class="d-button d-button-white" href="{{ route('dashboard.pelanggan.section', 'pesan-servis') }}">Pesan Servis <x-dashboard-icon name="arrow-right" /></a></section>

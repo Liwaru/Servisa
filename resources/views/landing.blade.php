@@ -1,14 +1,6 @@
 @php
-    $navigation = ['beranda' => 'Beranda', 'layanan' => 'Layanan', 'cara-kerja' => 'Cara Kerja', 'keunggulan' => 'Keunggulan', 'testimoni' => 'Testimoni', 'faq' => 'FAQ'];
-    $services = [
-        ['Ganti Oli', '299.000', 'Pelumasan optimal untuk perjalanan yang lebih nyaman.', 'Penggantian oli membantu menjaga pelumasan dan performa mesin. Jenis oli dan kebutuhan filter disesuaikan dengan kendaraan Anda.'],
-        ['Tune Up', '350.000', 'Kembalikan respons dan efisiensi kendaraan Anda.', 'Pemeriksaan dan penyetelan komponen pendukung performa mesin sesuai kondisi kendaraan.'],
-        ['Servis Mesin', '500.000', 'Perhatian menyeluruh untuk jantung kendaraan.', 'Pemeriksaan keluhan mesin untuk menentukan kebutuhan perawatan atau perbaikan. Pekerjaan dan sparepart mengikuti hasil pemeriksaan.'],
-        ['Servis Rem', '200.000', 'Lebih tenang di setiap perjalanan.', 'Pemeriksaan sistem pengereman, termasuk kondisi kampas dan komponen terkait untuk menentukan perawatan yang diperlukan.'],
-        ['Aki', '700.000', 'Daya yang siap menemani aktivitas Anda.', 'Pemeriksaan kondisi aki dan kebutuhan penggantian. Spesifikasi aki disesuaikan dengan jenis kendaraan.'],
-        ['Ban', '600.000', 'Traksi yang baik, kendali yang lebih nyaman.', 'Pemeriksaan kondisi ban dan kebutuhan penggantian sesuai ukuran serta spesifikasi kendaraan.'],
-        ['Pemeriksaan Umum', '150.000', 'Kenali kondisi kendaraan lebih awal.', 'Pemeriksaan umum untuk membantu mengenali kondisi kendaraan dan rekomendasi perawatan selanjutnya.'],
-    ];
+    $navigation = ['beranda' => 'Beranda', 'layanan' => 'Layanan', 'cara-kerja' => 'Cara Kerja', 'keunggulan' => 'Keunggulan', 'faq' => 'FAQ'];
+    $services = $catalog->map(fn ($item) => [$item->nama_layanan, number_format($item->harga, 0, ',', '.'), $item->deskripsi, $item->deskripsi])->all();
     $serviceImages = ['service-oil.png', 'service-tuneup.png', 'service-engine.png', 'service-brake.png', 'service-battery.png', 'service-tire.png'];
     $steps = [
         ['Pilih Layanan', 'Temukan perawatan yang sesuai dengan kebutuhan kendaraan Anda.'],
@@ -17,21 +9,16 @@
         ['Kendaraan Kembali Prima', 'Selesaikan perawatan dan kembali jalani aktivitas dengan tenang.'],
     ];
     $benefits = [
-        ['shield', 'Mekanik Terverifikasi', 'Kendaraan Anda ditangani dengan teliti oleh mekanik yang memahami pekerjaannya.'],
+        ['shield', 'Penanganan oleh Mekanik', 'Kendaraan Anda ditangani dengan teliti oleh mekanik yang memahami pekerjaannya.'],
         ['wrench', 'Harga Lebih Transparan', 'Pahami estimasi biaya dan kebutuhan perawatan sebelum pekerjaan dimulai.'],
         ['lock', 'Riwayat Servis Tersimpan', 'Catatan perawatan dalam satu tempat, untuk keputusan yang lebih baik di perjalanan berikutnya.'],
-    ];
-    $testimonials = [
-        ['B', 'Budi', 'Honda Brio', 'Booking gampang, mekanik datang tepat waktu dan biaya dijelaskan dari awal.'],
-        ['S', 'Sinta', 'Toyota Avanza', 'Praktis banget karena servis bisa dilakukan di rumah.'],
-        ['A', 'Andi', 'Mitsubishi Xpander', 'Harga sesuai estimasi dan pengerjaannya rapi.'],
     ];
     $faqs = [
         ['Apakah tersedia Panggilan Mekanik?', 'Ya, Panggilan Mekanik tersedia untuk lokasi kendaraan dalam area layanan Servisa. Ketersediaan mekanik akan dikonfirmasi oleh admin.'],
         ['Apakah harga sudah termasuk jasa?', 'Harga yang ditampilkan merupakan estimasi awal. Rincian jasa dan sparepart bergantung pada layanan serta kondisi kendaraan dan perlu dikonfirmasi sebelum pengerjaan.'],
         ['Apakah saya bisa memilih jadwal servis?', 'Anda dapat mengajukan jadwal servis yang diinginkan. Jadwal akhir menyesuaikan ketersediaan mekanik dan akan dikonfirmasi.'],
         ['Apakah ada garansi pengerjaan?', 'Ketentuan garansi mengikuti jenis pekerjaan dan sparepart yang digunakan. Konfirmasikan cakupan serta masa garansi sebelum menyetujui pengerjaan.'],
-        ['Wilayah mana saja yang dilayani?', 'Servisa berlokasi di Batam, Indonesia. Area layanan Panggilan Mekanik diperiksa berdasarkan pin lokasi saat pemesanan.'],
+        ['Wilayah mana saja yang dilayani?', 'Area layanan Panggilan Mekanik diperiksa berdasarkan pin lokasi saat pemesanan.'],
     ];
 @endphp
 <!DOCTYPE html>
@@ -73,7 +60,7 @@
                 <h1 class="hero-enter" id="hero-title">Servis Kendaraan<br><em>Tanpa Ribet</em></h1>
                 <p class="hero-description hero-enter">Mekanik profesional siap datang ke lokasi Anda.<br> Cepat, transparan, dan terpercaya.</p>
                 <div class="hero-actions hero-enter"><a class="button" href="{{ route('register') }}">Pesan Servis Sekarang</a><a class="text-link" href="#layanan">Lihat Layanan</a></div>
-                <ul class="trust-points hero-enter"><li>Mekanik Terverifikasi</li><li>Servis di Lokasi Anda</li><li>Harga Transparan</li></ul>
+                <ul class="trust-points hero-enter"><li>Penanganan oleh Mekanik</li><li>Servis di Lokasi Anda</li><li>Harga Transparan</li></ul>
             </div>
             <div class="hero-visual" aria-label="Mobil putih dengan layanan Servisa">
                 <span class="visual-word" aria-hidden="true">CARE.</span>
@@ -89,7 +76,7 @@
         </div>
     </section>
     <section class="statistics container" aria-label="Gambaran layanan Servisa">
-        @foreach (['500+' => 'Servis Selesai', '100+' => 'Mekanik Profesional', '4.9/5' => 'Rating Pelanggan', '24/7' => 'Pemesanan Layanan'] as $value => $label)
+        @foreach ([[$completedCount, 'Servis operasional selesai'], [$mechanicCount, 'Mekanik operasional aktif'], [$catalog->count(), 'Layanan tersedia']] as [$value, $label])
             <div class="stat-item"><x-landing-sprite sheet="stats" :index="$loop->index" /><div><strong>{{ $value }}</strong><span>{{ $label }}</span></div></div>
         @endforeach
     </section>
@@ -142,10 +129,7 @@
             <div class="benefit-grid">@foreach ($benefits as $benefit)<article class="benefit-card reveal"><x-landing-sprite sheet="benefit" :index="$loop->index" /><h3>{{ $benefit[1] }}</h3><p>{{ $benefit[2] }}</p></article>@endforeach</div>
         </div>
     </section>
-    <section class="section container" id="testimoni" aria-labelledby="testimonials-title">
-        <div class="section-heading reveal"><div><p class="eyebrow">CERITA PERJALANAN</p><h2 id="testimonials-title">Testimoni Pelanggan</h2></div><p>Gambaran pengalaman bersama Servisa.<br><small>Contoh testimoni untuk presentasi.</small></p></div>
-        <div class="testimonial-grid">@foreach ($testimonials as $review)<figure class="testimonial reveal"><span class="stars" aria-label="5 dari 5 bintang">★★★★★</span><blockquote>“{{ $review[3] }}”</blockquote><figcaption><span class="avatar" aria-hidden="true">{{ $review[0] }}</span><span><strong>{{ $review[1] }}</strong><small>{{ $review[2] }} · Batam</small></span></figcaption></figure>@endforeach</div>
-    </section>
+
     <section class="faq-section container section" id="faq" aria-labelledby="faq-title">
         <div class="faq-heading reveal"><p class="eyebrow">SEBELUM MEMULAI</p><h2 id="faq-title">Ada Pertanyaan?<br>Kami Bantu Jawab.</h2><p>Beberapa hal yang perlu Anda ketahui<br>sebelum memesan layanan.</p></div>
         <div class="faq-list">@foreach ($faqs as $faq)<div class="faq-item"><h3><button type="button" class="faq-toggle" aria-expanded="false" aria-controls="faq-answer-{{ $loop->iteration }}" id="faq-question-{{ $loop->iteration }}">{{ $faq[0] }}<span aria-hidden="true">+</span></button></h3><div class="faq-answer" id="faq-answer-{{ $loop->iteration }}" role="region" aria-labelledby="faq-question-{{ $loop->iteration }}" hidden><div><p>{{ $faq[1] }}</p></div></div></div>@endforeach</div>
